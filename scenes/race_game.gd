@@ -9,12 +9,12 @@ signal update_ui
 @export var grid: Grid
 @export var cars: Array[Car]
 var turn = 0
+## false while waiting for the player to choose a name
+var is_started: bool = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready():
 	register_cars()
-	await get_tree().create_timer(0.6).timeout
-	start_game()
 
 func register_cars():
 	for car in cars:
@@ -24,10 +24,28 @@ func register_cars():
 			car.grid = grid
 	GameState.cars = cars
 
+## called by the HUD once the player has chosen a name
 func start_game():
+	if is_started: return
+	is_started = true
+	assign_pilot_names()
+	request_update_ui()
+	await get_tree().create_timer(0.6).timeout
 	for car in cars:
 		car.distance_score = Game.calculate_car_score(car, track)
 	new_turn()
+
+func has_local_player() -> bool:
+	return cars.any(func(car: Car): return car.control_type == Car.Controller.LOCAL)
+
+## local players use the name they have chosen, AIs get random mathematicians
+func assign_pilot_names():
+	var ai_names := PilotNames.pick(cars.size(), [Config.player_name])
+	for car in cars:
+		if car.control_type == Car.Controller.LOCAL:
+			car.pilot_name = Config.player_name
+		else:
+			car.pilot_name = ai_names.pop_back()
 
 func clicked():
 	var mouse = grid.get_global_mouse_position()
@@ -94,6 +112,7 @@ func toggle_fullscreen():
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		
 func _input(event):
+	if not is_started: return
 	if event.is_action_pressed("ui_toggle_fullscreen"):
 		toggle_fullscreen()
 	if event is InputEventMouseButton and event.button_index == 1 and event.pressed:

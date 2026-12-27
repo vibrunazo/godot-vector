@@ -7,6 +7,9 @@ extends Control
 @onready var button_follow: ButtonSwitch = %ButtonFollow
 
 
+@onready var name_panel: NamePanel = %NamePanel
+@onready var score: Control = $Score
+
 var score_labels: Array[Label]
 
 # Called when the node enters the scene tree for the first time.
@@ -14,6 +17,23 @@ func _ready():
 	register_signals()
 	build_score_labels()
 	button_follow.update_state(Config.follow_mode)
+	setup_name_panel()
+
+## asks for the player's name before starting, unless only AIs are racing
+func setup_name_panel():
+	score.hide()
+	name_panel.confirmed.connect(_on_name_confirmed)
+	if not game.has_local_player():
+		name_panel.hide()
+		start_race()
+
+func _on_name_confirmed(pilot_name: String):
+	Config.set_player_name(pilot_name)
+	start_race()
+
+func start_race():
+	score.show()
+	game.start_game()
 
 func register_signals():
 	button_follow.pressed.connect(_on_button_follow_pressed)
@@ -56,7 +76,7 @@ func update_car_score(i: int):
 #	var d = game.track.calculate_car_distance_left(car)
 	#var e = ''
 	#if car.ai: e = ' e%d' % round(car.ai.effective_difficulty)
-	label.text = '%d. %s %s: %d' % [pos, car.name, car.svector, max(car.laps, 0)]
+	label.text = '%d. %s %s: %d' % [pos, car.pilot_name, car.svector, max(car.laps, 0)]
 	label.get_parent().move_child(label, car.race_pos - 1)
 
 func _on_button_zp_pressed():
