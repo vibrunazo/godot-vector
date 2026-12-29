@@ -178,7 +178,8 @@ func _input(event):
 			_active_touches[event.index] = event.position
 			if _tap_candidate and _tap_start_pos.distance_to(event.position) > TAP_MAX_DRAG:
 				_tap_candidate = false
-	elif event is InputEventMouseButton and event.button_index == 1 and event.pressed and event.device != InputEvent.DEVICE_ID_EMULATION:
+	# Android reports a stylus (S Pen) as a mouse. On mobile those events also arrive as touches, handled above.
+	elif event is InputEventMouseButton and event.button_index == 1 and event.pressed and not Input.emulate_touch_from_mouse and event.device != InputEvent.DEVICE_ID_EMULATION:
 		if not _is_point_on_ui_button(event.position):
 			clicked()
 	if event.is_action("ui_down_left") and not event.is_pressed():

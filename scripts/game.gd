@@ -140,6 +140,10 @@ const LEVELS: Array[Dictionary] = [
 
 func _ready() -> void:
 	print('ini game.gd')
+	# Android reports a stylus (S Pen) as a mouse, so mirror it as touch to let it pan the camera like a finger.
+	# Set here because Godot ignores the matching project setting on devices with a touchscreen.
+	if OS.has_feature("mobile"):
+		Input.emulate_touch_from_mouse = true
 	_load_progress()
 
 
