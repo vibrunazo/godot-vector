@@ -22,7 +22,7 @@ func _ready() -> void:
 	build_date_label.text = Game.BUILD_DATE
 
 	name_edit.max_length = Config.MAX_NAME_LENGTH
-	name_edit.placeholder_text = Config.DEFAULT_NAME
+	name_edit.placeholder_text = Config.default_name
 	name_edit.text = Config.player_name
 	name_edit.text_changed.connect(Config.set_player_name)
 	name_edit.text_submitted.connect(func(_text: String): name_edit.release_focus())

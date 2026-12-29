@@ -8,10 +8,13 @@ var follow_mode: FOLLOW = FOLLOW.LOCAL
 ## When true it is also required to have focus to be able to click to input
 var auto_focus: bool = false
 ## Name of the local player's pilot
-var player_name: String = DEFAULT_NAME
+var player_name: String = ""
+## Random mathematician used while the player has no name of their own, saved so it stays the same
+var default_name: String = ""
 
 const SAVE_PATH := "user://config.cfg"
-const DEFAULT_NAME := "Player"
+## default used before 1.15, may still be in saved configs
+const OLD_DEFAULT_NAME := "Player"
 const MAX_NAME_LENGTH := 16
 
 enum FOLLOW {
@@ -31,16 +34,30 @@ func set_player_name(new_name: String) -> void:
 
 func clean_name(new_name: String) -> String:
 	var cleaned := new_name.strip_edges().left(MAX_NAME_LENGTH)
-	return cleaned if cleaned else DEFAULT_NAME
+	return cleaned if cleaned else default_name
 
 func save_config() -> void:
 	var file := ConfigFile.new()
 	file.set_value("player", "name", player_name)
+	file.set_value("player", "default_name", default_name)
 	var error := file.save(SAVE_PATH)
 	if error: push_warning('could not save config: %s' % error_string(error))
 
 func load_config() -> void:
 	var file := ConfigFile.new()
-	if file.load(SAVE_PATH): return
-	player_name = clean_name(str(file.get_value("player", "name", DEFAULT_NAME)))
+	file.load(SAVE_PATH) # a missing file just means there is nothing saved yet
+	var saved_name: String = str(file.get_value("player", "name", ""))
+	if saved_name == OLD_DEFAULT_NAME:
+		saved_name = ""
+	default_name = str(file.get_value("player", "default_name", ""))
+	var is_new_default: bool = default_name.is_empty()
+	if is_new_default:
+		# don't take the name of a rival from a tournament in progress
+		var rivals: Array[String] = []
+		for rival in Game.tournament_pilots.values():
+			rivals.append(str(rival))
+		default_name = PilotNames.pick(1, rivals)[0]
+	player_name = clean_name(saved_name)
+	if is_new_default:
+		save_config()
 
