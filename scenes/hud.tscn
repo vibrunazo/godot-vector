@@ -1,4 +1,4 @@
-[gd_scene load_steps=55 format=3 uid="uid://ct5sd0l3k7rws"]
+[gd_scene load_steps=56 format=3 uid="uid://ct5sd0l3k7rws"]
 
 [ext_resource type="Script" path="res://scenes/hud.gd" id="1_3cqiv"]
 [ext_resource type="Theme" uid="uid://cjawlepta8ffg" path="res://res/theme/my_theme.tres" id="2_hjswm"]
@@ -15,6 +15,7 @@
 [ext_resource type="Script" path="res://scenes/button_switch.gd" id="10_s4155"]
 [ext_resource type="Texture2D" uid="uid://c7tufhv5ixlid" path="res://assets/tex/ui/cam-fixed.png" id="11_6k4b3"]
 [ext_resource type="Texture2D" path="res://assets/tex/ui/gear.png" id="12_gear"]
+[ext_resource type="Script" path="res://scenes/minimap.gd" id="13_minimap"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_fs0k2"]
 resource_local_to_scene = true
@@ -453,6 +454,21 @@ grow_vertical = 0
 text = "2026-12-24 23:55"
 label_settings = SubResource("LabelSettings_build")
 vertical_alignment = 2
+
+[node name="Minimap" type="Control" parent="."]
+unique_name_in_owner = true
+clip_contents = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -294.0
+offset_right = 444.0
+offset_bottom = -44.0
+grow_vertical = 0
+mouse_filter = 2
+script = ExtResource("13_minimap")
 
 [node name="TrackInfoLabel" type="Label" parent="."]
 unique_name_in_owner = true

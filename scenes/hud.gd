@@ -10,6 +10,7 @@ extends Control
 @onready var status_banner: Label = %StatusBanner
 @onready var build_date_label: Label = %BuildDateLabel
 @onready var button_gear: Button = %ButtonGear
+@onready var minimap: Minimap = %Minimap
 
 @onready var pause_overlay: Control = %PauseOverlay
 @onready var pause_sub_label: Label = %PauseSubLabel
@@ -74,6 +75,7 @@ func _ready():
 	winner_overlay.visible = false
 	replay_bar.visible = false
 
+	minimap.setup(game, cam, lvl)
 	register_signals()
 	build_score_labels()
 	button_follow.update_state(Config.follow_mode)
@@ -369,11 +371,14 @@ func _on_replay_started() -> void:
 	cam_control.visible = false
 	button_gear.visible = false
 	replay_bar.visible = true
+	minimap.set_replay_layout(true)
 	_on_replay_updated()
 
 
 func _on_replay_ended() -> void:
 	replay_bar.visible = false
+	minimap.set_replay_layout(false)
+	minimap.visible = true
 	cam_control.visible = true
 	button_gear.visible = true
 	winner_overlay.visible = true
@@ -398,6 +403,8 @@ func _on_replay_updated() -> void:
 	var spd: float = game.get_replay_speed()
 	button_replay_speed.text = "%.1fx" % spd if not is_equal_approx(spd, round(spd)) else "%dx" % int(round(spd))
 	button_replay_cam.text = game.get_replay_cam_label()
+	# The overview camera already shows the whole track
+	minimap.visible = game.replay_cam_mode != RaceGame.ReplayCamMode.OVERVIEW
 
 
 func _on_replay_restart_pressed() -> void:
