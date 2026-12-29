@@ -152,7 +152,7 @@ func _refresh_tournament_finish_banner() -> void:
 		var w_car: Car = game.finish_order[0]
 		var diff: int = maxi(0, game.get_current_round() - game.get_winner_finish_round())
 		var avail_pts: int = maxi(0, Game.TOURNAMENT_RUNNER_BASE_POINTS - diff)
-		status_banner.text = "%s WON! CROSS THIS ROUND FOR +%d PTS" % [w_car.name.to_upper(), avail_pts]
+		status_banner.text = "%s WON! CROSS THIS ROUND FOR +%d PTS" % [w_car.pilot_name.to_upper(), avail_pts]
 		status_banner.visible = true
 	else:
 		status_banner.visible = false
@@ -196,7 +196,7 @@ func update_car_score(i: int):
 	var car: Car = game.cars[i]
 	var pos: int = game.find_car_position(car)
 	var max_laps: int = game.track.max_laps if game.track else 2
-	var display_name: String = "%s (You)" % car.name if car.control_type == Car.Controller.LOCAL else String(car.name)
+	var display_name: String = "%s (You)" % car.pilot_name if car.control_type == Car.Controller.LOCAL else car.pilot_name
 	if car.is_finished:
 		label.text = '%d. %s  FINISHED' % [pos, display_name]
 	else:
@@ -222,7 +222,7 @@ func _on_race_finished(winner: Car, standings: Array[Car], tournament_summary: D
 	var is_final_race: bool = is_tournament and bool(tournament_summary.get("is_final", false))
 
 	var accent: Color = winner.color.lightened(0.2)
-	var headline: String = "YOU WIN!" if winner.control_type == Car.Controller.LOCAL else "%s WINS!" % winner.name.to_upper()
+	var headline: String = "YOU WIN!" if winner.control_type == Car.Controller.LOCAL else "%s WINS!" % winner.pilot_name.to_upper()
 
 	if is_final_race:
 		var t_rows := Game.get_sorted_tournament_standings()
@@ -230,7 +230,7 @@ func _on_race_finished(winner: Car, standings: Array[Car], tournament_summary: D
 		var champ_col: Color = CAR_COLORS.get(champ_name, Color.WHITE).lightened(0.22)
 		accent = champ_col
 		winner_kicker_label.text = "TOURNAMENT COMPLETE"
-		headline = "TOURNAMENT CHAMPION: YOU!" if champ_name == "Car4" else "TOURNAMENT CHAMPION: %s!" % champ_name.to_upper()
+		headline = "TOURNAMENT CHAMPION: YOU!" if champ_name == "Car4" else "TOURNAMENT CHAMPION: %s!" % Game.get_pilot_name(champ_name).to_upper()
 	elif is_tournament:
 		winner_kicker_label.text = "TOURNAMENT RACE %d OF %d" % [int(tournament_summary["race_number"]), int(tournament_summary["total_races"])]
 	else:
@@ -273,7 +273,7 @@ func _on_race_finished(winner: Car, standings: Array[Car], tournament_summary: D
 		var name_lbl := Label.new()
 		name_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		var tag: String = " (YOU)" if car.control_type == Car.Controller.LOCAL else ""
-		name_lbl.text = "%d. %s%s" % [rank_idx + 1, car.name, tag]
+		name_lbl.text = "%d. %s%s" % [rank_idx + 1, car.pilot_name, tag]
 		var ns := LabelSettings.new()
 		ns.font_size = 48 if rank_idx == 0 else 44
 		ns.font_color = car.color.lightened(0.25)
@@ -321,7 +321,7 @@ func _on_race_finished(winner: Car, standings: Array[Car], tournament_summary: D
 			var nl := Label.new()
 			nl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var t_tag: String = " (YOU)" if cname == "Car4" else ""
-			nl.text = "%d. %s%s" % [i + 1, cname, t_tag]
+			nl.text = "%d. %s%s" % [i + 1, Game.get_pilot_name(cname), t_tag]
 			var nls := LabelSettings.new()
 			nls.font_size = 48 if i == 0 else 44
 			nls.font_color = CAR_COLORS.get(cname, Color.WHITE).lightened(0.25)

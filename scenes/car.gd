@@ -13,6 +13,8 @@ enum Controller {LOCAL, AI}
 @export var color: Color = Color(0.9, 0.2, 0.2)
 @export var control_type: Controller = Controller.LOCAL
 @export var ai: Resource
+## name of who is driving, shown in the UI. Set by the RaceGame, node name is the car id
+var pilot_name: String = ""
 @onready var car_sprite: Sprite2D = %CarSprite
 @onready var selection_sprite: Sprite2D = %SelectionSprite
 var anim_speed := 0.5

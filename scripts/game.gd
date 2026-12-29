@@ -1,7 +1,7 @@
 ## Game autoload with global values, level registry, Tournament/Practice modes, and persistence
 extends Node
 
-const BUILD_DATE := "2026-12-26 13:48"
+const BUILD_DATE := "2026-12-29 21:55"
 const SAVE_PATH := "user://progress.cfg"
 
 enum Mode { PRACTICE, TOURNAMENT }
@@ -9,6 +9,7 @@ enum Mode { PRACTICE, TOURNAMENT }
 const TOURNAMENT_WINNER_POINTS: int = 10
 const TOURNAMENT_RUNNER_BASE_POINTS: int = 9
 const DEFAULT_CAR_NAMES: Array[String] = ["Car", "Car2", "Car3", "Car4"]
+const PLAYER_CAR_NAME: String = "Car4"
 
 var cell_size := 64
 var mode: Mode = Mode.PRACTICE
@@ -20,6 +21,10 @@ var tournament_active: bool = false
 var tournament_race_index: int = 0
 var tournament_points: Dictionary = { "Car": 0, "Car2": 0, "Car3": 0, "Car4": 0 }
 var tournament_best_wins: int = 0
+
+# AI pilot names by car name. Tournament rivals are saved so they stay the same in every race
+var tournament_pilots: Dictionary = {}
+var practice_pilots: Dictionary = {}
 
 const LEVELS: Array[Dictionary] = [
 	{
@@ -167,6 +172,7 @@ func mark_level_won(index: int) -> void:
 
 func start_practice_level(index: int) -> void:
 	mode = Mode.PRACTICE
+	practice_pilots.clear()
 	start_level(index)
 
 
@@ -177,6 +183,8 @@ func start_new_tournament() -> void:
 	tournament_points = {}
 	for n in DEFAULT_CAR_NAMES:
 		tournament_points[n] = 0
+	tournament_pilots.clear()
+	ensure_pilot_names()
 	_save_progress()
 	start_level(0)
 
@@ -191,6 +199,7 @@ func continue_tournament() -> void:
 
 func start_level(index: int) -> void:
 	current_level_index = clampi(index, 0, LEVELS.size() - 1)
+	ensure_pilot_names()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	GameState.is_ready = true
@@ -293,6 +302,38 @@ func record_tournament_race_result(standings: Array[Car], finish_rounds: Diction
 	}
 
 
+## Gives a random mathematician name to every AI car that has none in the current mode,
+## or whose name is the same as the one the player has chosen.
+func ensure_pilot_names() -> void:
+	var pilots: Dictionary = tournament_pilots if mode == Mode.TOURNAMENT else practice_pilots
+	var taken: Array[String] = [Config.player_name]
+	var missing: Array[String] = []
+	for cname in DEFAULT_CAR_NAMES:
+		if cname == PLAYER_CAR_NAME:
+			continue
+		var pilot: String = str(pilots.get(cname, ""))
+		if pilot.is_empty() or pilot.to_lower() == Config.player_name.to_lower():
+			missing.append(cname)
+		else:
+			taken.append(pilot)
+	if missing.is_empty():
+		return
+	var new_names: Array[String] = PilotNames.pick(missing.size(), taken)
+	for i in range(missing.size()):
+		pilots[missing[i]] = new_names[i]
+	if mode == Mode.TOURNAMENT:
+		_save_progress()
+
+
+## Returns the display name of who is driving the car with the given node name.
+func get_pilot_name(cname: String) -> String:
+	if cname == PLAYER_CAR_NAME:
+		return Config.player_name
+	ensure_pilot_names()
+	var pilots: Dictionary = tournament_pilots if mode == Mode.TOURNAMENT else practice_pilots
+	return str(pilots.get(cname, cname))
+
+
 func get_sorted_tournament_standings() -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	for cname in DEFAULT_CAR_NAMES:
@@ -313,6 +354,9 @@ func _load_progress() -> void:
 		tournament_best_wins = int(cfg.get_value("tournament", "best_wins", 0))
 		for n in DEFAULT_CAR_NAMES:
 			tournament_points[n] = int(cfg.get_value("tournament_points", n, 0))
+			var pilot: String = str(cfg.get_value("tournament_pilots", n, ""))
+			if not pilot.is_empty():
+				tournament_pilots[n] = pilot
 		if tournament_race_index >= LEVELS.size():
 			tournament_active = false
 
@@ -326,6 +370,8 @@ func _save_progress() -> void:
 	cfg.set_value("tournament", "best_wins", tournament_best_wins)
 	for n in DEFAULT_CAR_NAMES:
 		cfg.set_value("tournament_points", n, int(tournament_points.get(n, 0)))
+		if tournament_pilots.has(n):
+			cfg.set_value("tournament_pilots", n, tournament_pilots[n])
 	cfg.save(SAVE_PATH)
 
 

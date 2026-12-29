@@ -79,6 +79,7 @@ func register_cars():
 			car.missed_checkpoint.connect(_on_car_missed_checkpoint.bind(car))
 			car.track = track
 			car.grid = grid
+			car.pilot_name = Game.get_pilot_name(String(car.name))
 	GameState.cars = cars
 
 

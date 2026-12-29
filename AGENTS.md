@@ -105,3 +105,12 @@ Affinity 3.3+ (`Canva.Affinity`) is installed on this machine with its built-in 
 - `scenes/map.gd` dynamically swaps the `Track` node in `_enter_tree()`, positions the 4 cars relative to `track.start_grid_pos`, and assigns bot difficulties.
 - **Single-loop tracks (topological FinishLine sensor)**: Customize `sensor_up_cells` and `sensor_down_cells` on `FinishLine` (`scenes/finish_line.gd`) so its invisible vertical sensor reaches from the top `OutOfBounds` border straight through the road into the solid infield barrier below (stopping above the bottom return straight). `Car._check_finish_line_crossing()` uses exact signed centerline crossing (`left -> right = +1`, `right -> left = -1`), making shortcut loops around the finish line mathematically impossible without needing checkpoints.
 - **Crossings / Figure-8 tracks**: Add ordered `Checkpoint` (`scenes/checkpoint.tscn`) children under a `Checkpoints` node on the `Track`. Each checkpoint defines `order_index`, `required_direction`, `gate_size`, and `curve_offset` along `Path2D`. Cars must cross every checkpoint in order and in the required direction before `FinishLine` increments `laps`, `Car._check_swept_gates()` runs deterministic segment-vs-AABB crossing checks every turn (preventing high-speed or fast-forward tunneling), and `Track.get_car_lap_offset()` restricts curve search to the car's active checkpoint segment so neither AI bots nor race standings get confused at self-intersections.
+
+---
+
+## 6. Pilot Names
+
+- Car node names (`Car`..`Car4`, player is `Car4`) are ids used for points and colors. Never show them; use `car.pilot_name` or `Game.get_pilot_name(id)`.
+- AI names come from the mathematicians in `scripts/pilot_names.gd`. Tournament rivals are saved in `progress.cfg` and stay the same for all races; Practice picks new ones each time a level is selected.
+- The player's name is typed in the main menu and saved by `Config` in `user://config.cfg`.
+- `Iceland-Regular.ttf` lacks some letters (e.g. `ő`), check new names against it.

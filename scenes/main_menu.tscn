@@ -144,6 +144,25 @@ horizontal_alignment = 1
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 
+[node name="NameBox" type="HBoxContainer" parent="CenterContainer/VBox"]
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_constants/separation = 18
+
+[node name="NameLabel" type="Label" parent="CenterContainer/VBox/NameBox"]
+layout_mode = 2
+text = "PILOT NAME"
+label_settings = SubResource("LabelSettings_sub")
+
+[node name="NameEdit" type="LineEdit" parent="CenterContainer/VBox/NameBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(460, 74)
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+theme_override_styles/normal = SubResource("StyleBox_secondary_normal")
+alignment = 1
+select_all_on_focus = true
+
 [node name="ButtonsBox" type="VBoxContainer" parent="CenterContainer/VBox"]
 layout_mode = 2
 size_flags_horizontal = 4

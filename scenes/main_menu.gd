@@ -4,12 +4,19 @@ extends Control
 @onready var new_tournament_button: Button = %NewTournamentButton
 @onready var practice_button: Button = %PracticeButton
 @onready var quit_button: Button = %QuitButton
+@onready var name_edit: LineEdit = %NameEdit
 @onready var status_hint_label: Label = %StatusHintLabel
 @onready var build_date_label: Label = %BuildDateLabel
 
 
 func _ready() -> void:
 	build_date_label.text = Game.BUILD_DATE
+
+	name_edit.max_length = Config.MAX_NAME_LENGTH
+	name_edit.placeholder_text = Config.DEFAULT_NAME
+	name_edit.text = Config.player_name
+	name_edit.text_changed.connect(Config.set_player_name)
+	name_edit.text_submitted.connect(func(_text: String): name_edit.release_focus())
 
 	if Game.tournament_active:
 		tournament_button.text = "CONTINUE TOURNAMENT"
