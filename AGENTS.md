@@ -114,3 +114,10 @@ Affinity 3.3+ (`Canva.Affinity`) is installed on this machine with its built-in 
 - AI names come from the mathematicians in `scripts/pilot_names.gd`. Tournament rivals are saved in `progress.cfg` and stay the same for all races; Practice picks new ones each time a level is selected.
 - The player's name is typed in the main menu and saved by `Config` in `user://config.cfg`.
 - `Iceland-Regular.ttf` lacks some letters (e.g. `ő`), check new names against it.
+
+---
+
+## 7. Mobile Frame Rate
+
+- Mobile is capped by `Config.mobile_max_fps` (default 60; options in `MOBILE_FPS_OPTIONS`, 0 is unlimited), saved in `user://config.cfg`. Desktop is never capped.
+- `scenes/fps_button.gd` is the setting button (main menu and pause menu). It hides itself on desktop; set `Config.is_mobile = true` before loading the scene to test it there.
