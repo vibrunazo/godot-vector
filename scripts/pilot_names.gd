@@ -1,4 +1,4 @@
-## Names given to AI pilots, all based on famous mathematicians
+## Names given to AI pilots and to players without a name, all based on famous mathematicians
 class_name PilotNames
 extends RefCounted
 

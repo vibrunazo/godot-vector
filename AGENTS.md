@@ -112,7 +112,7 @@ Affinity 3.3+ (`Canva.Affinity`) is installed on this machine with its built-in 
 
 - Car node names (`Car`..`Car4`, player is `Car4`) are ids used for points and colors. Never show them; use `car.pilot_name` or `Game.get_pilot_name(id)`.
 - AI names come from the mathematicians in `scripts/pilot_names.gd`. Tournament rivals are saved in `progress.cfg` and stay the same for all races; Practice picks new ones each time a level is selected.
-- The player's name is typed in the main menu and saved by `Config` in `user://config.cfg`.
+- The player's name is typed in the main menu and saved by `Config` in `user://config.cfg`. Until they type one, it is a random mathematician, saved as `default_name`.
 - `Iceland-Regular.ttf` lacks some letters (e.g. `ő`), check new names against it.
 
 ---
