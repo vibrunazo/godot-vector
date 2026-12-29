@@ -57,10 +57,38 @@ func play_turn() -> Vector2i:
 #	print('%s pos: %s, next: %s, target: %s, d: %s, md: %s, svector: %s, input: %s, ahead: %d' % [car.name, car_cell, next_cell, target, distance, max_distance, car.svector, input, round(ahead / 32)])
 	var will_crash := car.predict_crash(input)
 	if will_crash:
-		input = -car.svector
-		input = input.clamp(Vector2i(-1, -1), Vector2i(1, 1))
-		print('will crash: %s, breaking with %s' % [will_crash, input])
+		var brake := (-car.svector).clamp(Vector2i(-1, -1), Vector2i(1, 1))
+		if (car.svector + brake) != Vector2i.ZERO and not car.predict_crash(brake):
+			input = brake
+		else:
+			input = _find_safe_input(distance, brake)
+		print('will crash: %s, avoiding with %s' % [will_crash, input])
 	return input
+
+
+## Picks a safe non-crashing input when straight braking would stall or still crash
+func _find_safe_input(desired_dir: Vector2i, fallback: Vector2i) -> Vector2i:
+	var best_input := fallback
+	var best_score := -INF
+	var dir_f := Vector2(desired_dir)
+	if dir_f.length_squared() > 0.0:
+		dir_f = dir_f.normalized()
+	for dy in [-1, 0, 1]:
+		for dx in [-1, 0, 1]:
+			var cand := Vector2i(dx, dy)
+			var next_v := car.svector + cand
+			if next_v == Vector2i.ZERO:
+				continue
+			if car.predict_crash(cand):
+				continue
+			var next_f := Vector2(next_v)
+			var align := next_f.normalized().dot(dir_f) if dir_f.length_squared() > 0.0 else 0.0
+			# Prefer moving toward the waypoint while keeping speed manageable
+			var score := align * 10.0 - next_f.length() * 0.5
+			if score > best_score:
+				best_score = score
+				best_input = cand
+	return best_input
 
 func calc_e_difficulty():
 	effective_difficulty = difficulty

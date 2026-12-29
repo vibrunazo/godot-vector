@@ -1,4 +1,4 @@
-[gd_scene load_steps=35 format=3 uid="uid://ct5sd0l3k7rws"]
+[gd_scene load_steps=55 format=3 uid="uid://ct5sd0l3k7rws"]
 
 [ext_resource type="Script" path="res://scenes/hud.gd" id="1_3cqiv"]
 [ext_resource type="Theme" uid="uid://cjawlepta8ffg" path="res://res/theme/my_theme.tres" id="2_hjswm"]
@@ -14,7 +14,7 @@
 [ext_resource type="Texture2D" uid="uid://co6nunc1fbuy2" path="res://assets/tex/ui/cam-follow.png" id="9_i8ciq"]
 [ext_resource type="Script" path="res://scenes/button_switch.gd" id="10_s4155"]
 [ext_resource type="Texture2D" uid="uid://c7tufhv5ixlid" path="res://assets/tex/ui/cam-fixed.png" id="11_6k4b3"]
-[ext_resource type="PackedScene" path="res://scenes/name_panel.tscn" id="12_name"]
+[ext_resource type="Texture2D" path="res://assets/tex/ui/gear.png" id="12_gear"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_fs0k2"]
 resource_local_to_scene = true
@@ -31,6 +31,195 @@ events = [SubResource("InputEventAction_7s653")]
 
 [sub_resource type="LabelSettings" id="LabelSettings_pfhio"]
 font_size = 32
+
+[sub_resource type="LabelSettings" id="LabelSettings_build"]
+font_size = 20
+font_color = Color(1, 1, 1, 0.7)
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="LabelSettings" id="LabelSettings_track_info"]
+font_size = 44
+font_color = Color(0.92, 0.96, 1, 0.95)
+outline_size = 8
+outline_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="LabelSettings" id="LabelSettings_status_banner"]
+font_size = 40
+font_color = Color(1, 0.9, 0.35, 0.98)
+outline_size = 8
+outline_color = Color(0, 0, 0, 0.94)
+
+[sub_resource type="LabelSettings" id="LabelSettings_section_header"]
+font_size = 36
+font_color = Color(0.62, 0.82, 1, 0.98)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_sub_card"]
+bg_color = Color(0.09, 0.12, 0.21, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.28, 0.42, 0.66, 0.72)
+corner_radius_top_left = 14
+corner_radius_top_right = 14
+corner_radius_bottom_right = 14
+corner_radius_bottom_left = 14
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hud_btn"]
+bg_color = Color(0.08, 0.11, 0.18, 0.82)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.36, 0.52, 0.78, 0.8)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_hud_btn_hover"]
+bg_color = Color(0.15, 0.21, 0.34, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.60, 0.80, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_winner_panel"]
+bg_color = Color(0.06, 0.08, 0.14, 0.96)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.30, 0.90, 0.55, 1)
+corner_radius_top_left = 18
+corner_radius_top_right = 18
+corner_radius_bottom_right = 18
+corner_radius_bottom_left = 18
+shadow_color = Color(0.30, 0.90, 0.55, 0.4)
+shadow_size = 16
+
+[sub_resource type="LabelSettings" id="LabelSettings_winner_kicker"]
+font_size = 38
+font_color = Color(0.68, 0.84, 1, 0.98)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="LabelSettings" id="LabelSettings_winner_title"]
+font_size = 96
+font_color = Color(0.95, 0.97, 1, 1)
+outline_size = 14
+outline_color = Color(0, 0, 0, 0.96)
+
+[sub_resource type="LabelSettings" id="LabelSettings_winner_sub"]
+font_size = 40
+font_color = Color(0.84, 0.90, 0.98, 0.98)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_win_primary"]
+bg_color = Color(0.11, 0.46, 0.32, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.28, 0.92, 0.62, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_win_primary_hover"]
+bg_color = Color(0.16, 0.58, 0.41, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.54, 1, 0.78, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_replay_btn"]
+bg_color = Color(0.08, 0.23, 0.38, 0.96)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.24, 0.74, 0.98, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_replay_btn_hover"]
+bg_color = Color(0.13, 0.34, 0.54, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.54, 0.88, 1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_replay_dock"]
+bg_color = Color(0.05, 0.07, 0.13, 0.92)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.24, 0.74, 0.98, 0.9)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_right = 16
+corner_radius_bottom_left = 16
+shadow_color = Color(0.10, 0.45, 0.75, 0.35)
+shadow_size = 12
+
+[sub_resource type="LabelSettings" id="LabelSettings_replay_badge"]
+font_size = 34
+font_color = Color(0.36, 0.86, 1, 1)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.92)
+
+[sub_resource type="LabelSettings" id="LabelSettings_replay_round"]
+font_size = 34
+font_color = Color(0.94, 0.96, 1, 0.98)
+outline_size = 6
+outline_color = Color(0, 0, 0, 0.92)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_slider_bg"]
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.14, 0.19, 0.30, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.28, 0.42, 0.64, 0.85)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_slider_fill"]
+content_margin_top = 8.0
+content_margin_bottom = 8.0
+bg_color = Color(0.24, 0.78, 1, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
 
 [sub_resource type="InputEventAction" id="InputEventAction_u0x2r"]
 action = &"cam_up"
@@ -246,13 +435,486 @@ icon = ExtResource("6_gkts2")
 icon_alignment = 1
 expand_icon = true
 
-[node name="NamePanel" parent="." instance=ExtResource("12_name")]
-unique_name_in_owner = true
-layout_mode = 1
-
 [node name="DebugUI" parent="." instance=ExtResource("3_q165j")]
 layout_mode = 1
 metadata/_edit_lock_ = true
+
+[node name="BuildDateLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -36.0
+offset_right = 260.0
+offset_bottom = -12.0
+grow_vertical = 0
+text = "2026-12-24 23:55"
+label_settings = SubResource("LabelSettings_build")
+vertical_alignment = 2
+
+[node name="TrackInfoLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -640.0
+offset_top = 18.0
+offset_right = 640.0
+offset_bottom = 74.0
+grow_horizontal = 2
+text = "01. Oval Speedway  |  2 LAPS"
+label_settings = SubResource("LabelSettings_track_info")
+horizontal_alignment = 1
+
+[node name="StatusBanner" type="Label" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -680.0
+offset_top = 78.0
+offset_right = 680.0
+offset_bottom = 132.0
+grow_horizontal = 2
+text = "SIMULATING REMAINING AI FOR FINAL STANDINGS..."
+label_settings = SubResource("LabelSettings_status_banner")
+horizontal_alignment = 1
+
+[node name="ButtonGear" type="Button" parent="."]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 88)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -120.0
+offset_top = 24.0
+offset_right = -32.0
+offset_bottom = 112.0
+grow_horizontal = 0
+focus_mode = 0
+tooltip_text = "Menu"
+icon = ExtResource("12_gear")
+icon_alignment = 1
+expand_icon = true
+
+[node name="PauseOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.04, 0.08, 0.80)
+
+[node name="Center" type="CenterContainer" parent="PauseOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PausePanel" type="PanelContainer" parent="PauseOverlay/Center"]
+custom_minimum_size = Vector2(760, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_winner_panel")
+
+[node name="Margin" type="MarginContainer" parent="PauseOverlay/Center/PausePanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 40
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 40
+
+[node name="VBox" type="VBoxContainer" parent="PauseOverlay/Center/PausePanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 22
+
+[node name="PauseTitle" type="Label" parent="PauseOverlay/Center/PausePanel/Margin/VBox"]
+layout_mode = 2
+text = "PAUSED"
+label_settings = SubResource("LabelSettings_winner_title")
+horizontal_alignment = 1
+
+[node name="PauseSubLabel" type="Label" parent="PauseOverlay/Center/PausePanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Practice - 01. Oval Speedway"
+label_settings = SubResource("LabelSettings_winner_sub")
+horizontal_alignment = 1
+
+[node name="Sep" type="HSeparator" parent="PauseOverlay/Center/PausePanel/Margin/VBox"]
+layout_mode = 2
+
+[node name="ButtonResume" type="Button" parent="PauseOverlay/Center/PausePanel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 96)
+layout_mode = 2
+theme_override_font_sizes/font_size = 50
+theme_override_styles/normal = SubResource("StyleBox_win_primary")
+theme_override_styles/hover = SubResource("StyleBox_win_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_win_primary_hover")
+text = "RESUME"
+
+[node name="ButtonPauseRestart" type="Button" parent="PauseOverlay/Center/PausePanel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+text = "RESTART RACE"
+
+[node name="ButtonPauseQuit" type="Button" parent="PauseOverlay/Center/PausePanel/Margin/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+text = "QUIT TO MAIN MENU"
+
+[node name="WinnerOverlay" type="ColorRect" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.04, 0.08, 0.80)
+
+[node name="Center" type="CenterContainer" parent="WinnerOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="WinnerPanel" type="PanelContainer" parent="WinnerOverlay/Center"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(1620, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_winner_panel")
+
+[node name="Margin" type="MarginContainer" parent="WinnerOverlay/Center/WinnerPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 44
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_right = 44
+theme_override_constants/margin_bottom = 30
+
+[node name="VBox" type="VBoxContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="KickerLabel" type="Label" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "RACE COMPLETE"
+label_settings = SubResource("LabelSettings_winner_kicker")
+horizontal_alignment = 1
+
+[node name="WinnerTitleLabel" type="Label" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "YOU WIN!"
+label_settings = SubResource("LabelSettings_winner_title")
+horizontal_alignment = 1
+
+[node name="WinnerSubLabel" type="Label" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "01. Oval Speedway - 2 Laps"
+label_settings = SubResource("LabelSettings_winner_sub")
+horizontal_alignment = 1
+
+[node name="ColumnsBox" type="HBoxContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 32
+
+[node name="RaceResultsCard" type="PanelContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBox_sub_card")
+
+[node name="Margin" type="MarginContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox/RaceResultsCard"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox/RaceResultsCard/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="RaceHeader" type="Label" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox/RaceResultsCard/Margin/VBox"]
+layout_mode = 2
+text = "RACE RESULTS"
+label_settings = SubResource("LabelSettings_section_header")
+horizontal_alignment = 1
+
+[node name="Sep" type="HSeparator" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox/RaceResultsCard/Margin/VBox"]
+layout_mode = 2
+
+[node name="StandingsBox" type="VBoxContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox/RaceResultsCard/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TournamentSection" type="PanelContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_styles/panel = SubResource("StyleBox_sub_card")
+
+[node name="Margin" type="MarginContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox/TournamentSection"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 20
+
+[node name="VBox" type="VBoxContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox/TournamentSection/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TournamentHeader" type="Label" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox/TournamentSection/Margin/VBox"]
+layout_mode = 2
+text = "TOURNAMENT STANDINGS"
+label_settings = SubResource("LabelSettings_section_header")
+horizontal_alignment = 1
+
+[node name="Sep" type="HSeparator" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox/TournamentSection/Margin/VBox"]
+layout_mode = 2
+
+[node name="TournamentStandingsBox" type="VBoxContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/ColumnsBox/TournamentSection/Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PrimaryActions" type="HBoxContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ButtonWatchReplay" type="Button" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(320, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBox_replay_btn")
+theme_override_styles/hover = SubResource("StyleBox_replay_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_replay_btn_hover")
+text = "WATCH REPLAY"
+
+[node name="ButtonRaceAgain" type="Button" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+text = "RACE AGAIN"
+
+[node name="ButtonNextLevel" type="Button" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/PrimaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(340, 82)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 46
+theme_override_styles/normal = SubResource("StyleBox_win_primary")
+theme_override_styles/hover = SubResource("StyleBox_win_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_win_primary_hover")
+text = "NEXT LEVEL"
+
+[node name="SecondaryActions" type="HBoxContainer" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ButtonWinMenu" type="Button" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/SecondaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 74)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+text = "MAIN MENU"
+
+[node name="ButtonWinLevels" type="Button" parent="WinnerOverlay/Center/WinnerPanel/Margin/VBox/SecondaryActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(300, 74)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+text = "LEVEL SELECT"
+
+[node name="ReplayBar" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -740.0
+offset_top = -196.0
+offset_right = 740.0
+offset_bottom = -20.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBox_replay_dock")
+
+[node name="Margin" type="MarginContainer" parent="ReplayBar"]
+layout_mode = 2
+theme_override_constants/margin_left = 26
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 26
+theme_override_constants/margin_bottom = 16
+
+[node name="VBox" type="VBoxContainer" parent="ReplayBar/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TopRow" type="HBoxContainer" parent="ReplayBar/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ReplayBadge" type="Label" parent="ReplayBar/Margin/VBox/TopRow"]
+layout_mode = 2
+text = "REPLAY"
+label_settings = SubResource("LabelSettings_replay_badge")
+
+[node name="ReplaySlider" type="HSlider" parent="ReplayBar/Margin/VBox/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+focus_mode = 0
+theme_override_styles/slider = SubResource("StyleBox_slider_bg")
+theme_override_styles/grabber_area = SubResource("StyleBox_slider_fill")
+theme_override_styles/grabber_area_highlight = SubResource("StyleBox_slider_fill")
+max_value = 1.0
+
+[node name="ReplayRoundLabel" type="Label" parent="ReplayBar/Margin/VBox/TopRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+text = "RD 0 / 0"
+label_settings = SubResource("LabelSettings_replay_round")
+horizontal_alignment = 2
+
+[node name="ControlsRow" type="HBoxContainer" parent="ReplayBar/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ButtonReplayRestart" type="Button" parent="ReplayBar/Margin/VBox/ControlsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 74)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+text = "|<"
+
+[node name="ButtonReplayPrev" type="Button" parent="ReplayBar/Margin/VBox/ControlsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 74)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+text = "<"
+
+[node name="ButtonReplayPlay" type="Button" parent="ReplayBar/Margin/VBox/ControlsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 74)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 40
+theme_override_styles/normal = SubResource("StyleBox_win_primary")
+theme_override_styles/hover = SubResource("StyleBox_win_primary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_win_primary_hover")
+text = "PAUSE"
+
+[node name="ButtonReplayNext" type="Button" parent="ReplayBar/Margin/VBox/ControlsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(92, 74)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+text = ">"
+
+[node name="ButtonReplaySpeed" type="Button" parent="ReplayBar/Margin/VBox/ControlsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 74)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBox_replay_btn")
+theme_override_styles/hover = SubResource("StyleBox_replay_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_replay_btn_hover")
+text = "1x"
+
+[node name="ButtonReplayCam" type="Button" parent="ReplayBar/Margin/VBox/ControlsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 74)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+text = "CAM: ALL"
+
+[node name="Spacer" type="Control" parent="ReplayBar/Margin/VBox/ControlsRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ButtonReplayExit" type="Button" parent="ReplayBar/Margin/VBox/ControlsRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 74)
+layout_mode = 2
+focus_mode = 0
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+text = "RESULTS"
 
 [connection signal="pressed" from="CamControl/GridContainer/ButtonZp" to="." method="_on_button_zp_pressed"]
 [connection signal="pressed" from="CamControl/GridContainer/ButtonUp" to="." method="_on_button_up_pressed"]

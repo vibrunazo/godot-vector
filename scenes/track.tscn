@@ -52,6 +52,8 @@ layer_0/tile_data = PackedInt32Array(983061, 1, 0, 983062, 1, 0, 1048597, 1, 0, 
 [node name="FinishLine" parent="." instance=ExtResource("2_7indv")]
 position = Vector2(2240, 1600)
 scale = Vector2(2, 2)
+sensor_up_cells = 26.0
+sensor_down_cells = 39.0
 
 [node name="Path2D" type="Path2D" parent="."]
 position = Vector2(832, 800)

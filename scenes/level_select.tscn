@@ -1,0 +1,164 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scenes/level_select.gd" id="1_script"]
+[ext_resource type="Theme" uid="uid://cjawlepta8ffg" path="res://res/theme/my_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scenes/menu_bg.gd" id="3_bg"]
+[ext_resource type="Texture2D" uid="uid://cwt2m6bkuudux" path="res://assets/tex/bg-radial.png" id="4_radial"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_header"]
+font_size = 76
+font_color = Color(0.94, 0.97, 1, 1)
+outline_size = 10
+outline_color = Color(0.05, 0.12, 0.25, 0.95)
+
+[sub_resource type="LabelSettings" id="LabelSettings_sub"]
+font_size = 28
+font_color = Color(0.62, 0.80, 1, 0.9)
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.85)
+
+[sub_resource type="LabelSettings" id="LabelSettings_build"]
+font_size = 20
+font_color = Color(1, 1, 1, 0.7)
+outline_size = 4
+outline_color = Color(0, 0, 0, 0.8)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_back_normal"]
+bg_color = Color(0.12, 0.16, 0.26, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.38, 0.56, 0.88, 0.85)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_back_hover"]
+bg_color = Color(0.20, 0.27, 0.42, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.62, 0.82, 1, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="LevelSelect" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_script")
+
+[node name="Background" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("3_bg")
+
+[node name="Vignette" type="TextureRect" parent="."]
+self_modulate = Color(0.04, 0.05, 0.09, 0.5)
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("4_radial")
+
+[node name="Margin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 48
+theme_override_constants/margin_top = 34
+theme_override_constants/margin_right = 48
+theme_override_constants/margin_bottom = 42
+
+[node name="MainVBox" type="VBoxContainer" parent="Margin"]
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="TopBar" type="HBoxContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+alignment = 1
+
+[node name="BackButton" type="Button" parent="Margin/MainVBox/TopBar"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(210, 72)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 38
+theme_override_styles/normal = SubResource("StyleBox_back_normal")
+theme_override_styles/hover = SubResource("StyleBox_back_hover")
+theme_override_styles/pressed = SubResource("StyleBox_back_hover")
+text = "< BACK"
+
+[node name="TitleBox" type="VBoxContainer" parent="Margin/MainVBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="HeaderLabel" type="Label" parent="Margin/MainVBox/TopBar/TitleBox"]
+layout_mode = 2
+text = "PRACTICE"
+label_settings = SubResource("LabelSettings_header")
+horizontal_alignment = 1
+
+[node name="SubLabel" type="Label" parent="Margin/MainVBox/TopBar/TitleBox"]
+layout_mode = 2
+text = "CHOOSE ANY CIRCUIT — EASY TO EXPERT"
+label_settings = SubResource("LabelSettings_sub")
+horizontal_alignment = 1
+
+[node name="RightBalance" type="Control" parent="Margin/MainVBox/TopBar"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+
+[node name="CardsVBox" type="VBoxContainer" parent="Margin/MainVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="TopRow" type="HBoxContainer" parent="Margin/MainVBox/CardsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="BottomRow" type="HBoxContainer" parent="Margin/MainVBox/CardsVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 28
+alignment = 1
+
+[node name="BuildDateLabel" type="Label" parent="."]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 24.0
+offset_top = -36.0
+offset_right = 260.0
+offset_bottom = -12.0
+grow_vertical = 0
+text = "2026-12-24 23:55"
+label_settings = SubResource("LabelSettings_build")
+vertical_alignment = 2
