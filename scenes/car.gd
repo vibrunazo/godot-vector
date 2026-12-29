@@ -6,6 +6,7 @@ signal started_move
 signal turn_end
 signal registered
 signal finished
+signal missed_checkpoint
 
 enum Controller {LOCAL, AI}
 
@@ -30,9 +31,11 @@ var is_moving: = false
 var is_my_turn: = false
 var is_registered: = false
 var is_crashed: = false
+var last_turn_crashed: bool = false
 var is_finished: = false
 var tween_move: Tween
 var laps: int = -1
+var next_checkpoint: int = 0
 # how far I've travelled, to calculate who is ahead
 var distance_score: float = 0
 # my position in the race, set by the RaceGame each turn
@@ -111,6 +114,8 @@ func get_terrain_here() -> int:
 	var local_pos := global_position - tilemap.global_position
 	var cell = tilemap.local_to_map(local_pos)
 	var data := tilemap.get_cell_tile_data(0, cell)
+	if not data:
+		return 0
 	var is_inside: bool = false
 	var count := data.get_collision_polygons_count(0)
 	if count == 0: return 0
@@ -134,8 +139,19 @@ func input_move(v: Vector2i) -> bool:
 	return true
 
 func move():
+	last_turn_crashed = false
 	svector += next_move
-	
+	if GameState.is_sped_up and svector != Vector2i.ZERO:
+		# During high-speed finish simulation, verify swept crash cast so cars can't tunnel through walls
+		$CrashCast.target_position = grid2pix(svector)
+		$CrashCast.force_shapecast_update()
+		if $CrashCast.is_colliding():
+			is_moving = true
+			started_move.emit()
+			%SelectionSprite.visible = false
+			car_history.hide_dots()
+			crash()
+			return
 	move_to(grid_pos + svector)
 #	move_to(Vector2i(20,10))
 	car_history.show_target_at(grid_pos + svector)
@@ -147,6 +163,21 @@ func play_move_audio(turn: int):
 	$AudioVroom.play()
 	if turn % 2: $AudioVroom2.play()
 	else: $AudioVroom3.play()
+
+func play_replay_move_audio(vec_len: float, turn_idx: int) -> void:
+	$AudioVroom.pitch_scale = 0.8 + vec_len * 0.05
+	$AudioVroom.play()
+	if turn_idx % 2: $AudioVroom2.play()
+	else: $AudioVroom3.play()
+
+func play_replay_crash_audio() -> void:
+	$AudioBoom.play()
+
+func set_replay_physics_enabled(enabled: bool) -> void:
+	var area: Area2D = get_node_or_null("Area2D")
+	if area:
+		area.set_deferred("monitoring", enabled)
+		area.set_deferred("monitorable", enabled)
 
 func move_to(new_pos: Vector2i):
 	is_moving = true
@@ -173,7 +204,11 @@ func on_move_end():
 #	car_history.update_vectors()
 	if is_crashed:
 		return
+	var prev_pos := grid2pix(grid_pos)
 	grid_pos += svector
+	var next_pos := grid2pix(grid_pos)
+	# Swept geometric crossing check (tunneling-proof at any speed or Engine.time_scale)
+	_check_swept_gates(prev_pos, next_pos)
 	#calculate_distance_score()
 	history.append(svector)
 	apply_terrain_mod()
@@ -226,9 +261,13 @@ func predict_crash(input: Vector2i) -> bool:
 
 
 func crash():
+	if is_crashed:
+		return
 	print('%s crashed' % [name])
 	is_crashed = true
-	tween_move.stop()
+	last_turn_crashed = true
+	if tween_move:
+		tween_move.stop()
 	svector = Vector2i(0, 0)
 	## TODO play crash anim here
 	$AudioVroom.stop()
@@ -237,24 +276,127 @@ func crash():
 	update_pos_from_grid()
 	end_turn()
 
-## enters the finish line
+## Called when crossing the FinishLine centerline left -> right (+1 lap when valid).
 func finish_enter():
-	## TODO should work on both directions, needs to correct direction from the finish line
 	if svector.x > 0:
-		laps += 1
-		finished.emit()
-	else:
-		pass
-#	print('%s finished, laps: %d' % [name, laps])
+		var req_cps: int = track.get_checkpoint_count() if track else 0
+		if laps < 0:
+			# Crossing forward from behind start line (or after backing up): advances by +1
+			laps += 1
+			if laps == 0:
+				next_checkpoint = 0
+			finished.emit()
+		elif req_cps == 0 or next_checkpoint >= req_cps:
+			laps += 1
+			next_checkpoint = 0
+			finished.emit()
+		else:
+			print('%s crossed finish line without all checkpoints (%d/%d)!' % [name, next_checkpoint, req_cps])
+			missed_checkpoint.emit()
 
-## exits finish line
+## Called when crossing the FinishLine centerline right -> left (-1 lap, exact winding inverse).
 func finish_exit():
-	if svector.x > 0:
-		pass
+	if svector.x < 0:
+		var req_cps: int = track.get_checkpoint_count() if track else 0
+		if req_cps == 0 or next_checkpoint == 0:
+			laps -= 1
+
+func checkpoint_enter(cp: Checkpoint):
+	if laps < 0:
+		return
+	if cp.order_index == next_checkpoint and cp.is_valid_crossing(svector):
+		next_checkpoint += 1
+		print('%s cleared checkpoint %d/%d' % [name, next_checkpoint, track.get_checkpoint_count()])
+
+
+## Exact segment-vs-AABB intersection returning entry t in [0, 1], or -1.0 if no hit.
+func _segment_rect_t(a: Vector2, b: Vector2, rect: Rect2, require_start_outside: bool) -> float:
+	if require_start_outside and rect.has_point(a):
+		return -1.0
+	var d := b - a
+	var tmin := 0.0
+	var tmax := 1.0
+	if absf(d.x) < 1e-6:
+		if a.x < rect.position.x or a.x > rect.end.x:
+			return -1.0
 	else:
-		laps -= 1
-#	print('%s finish exited, laps: %d' % [name, laps])
-	#finished.emit()
+		var tx1 := (rect.position.x - a.x) / d.x
+		var tx2 := (rect.end.x - a.x) / d.x
+		tmin = maxf(tmin, minf(tx1, tx2))
+		tmax = minf(tmax, maxf(tx1, tx2))
+		if tmin > tmax:
+			return -1.0
+	if absf(d.y) < 1e-6:
+		if a.y < rect.position.y or a.y > rect.end.y:
+			return -1.0
+	else:
+		var ty1 := (rect.position.y - a.y) / d.y
+		var ty2 := (rect.end.y - a.y) / d.y
+		tmin = maxf(tmin, minf(ty1, ty2))
+		tmax = minf(tmax, maxf(ty1, ty2))
+		if tmin > tmax:
+			return -1.0
+	if tmax < 0.0 or tmin > 1.0:
+		return -1.0
+	return maxf(0.0, tmin)
+
+
+## Exact signed crossing of FinishLine's vertical sensor ray (hairline at fl_x - 0.5
+## so integer grid dots ON fl_x sit consistently on the right side).
+## Returns { "dir": +1 (left->right) | -1 (right->left) | 0, "t": parametric hit in [0,1] }.
+func _check_finish_line_crossing(fl: FinishLine, from_pos: Vector2, to_pos: Vector2) -> Dictionary:
+	var cut_x: float = fl.global_position.x - 0.5
+	var y_range: Vector2 = fl.get_sensor_y_range()
+	var left_before: bool = from_pos.x < cut_x
+	var left_after: bool = to_pos.x < cut_x
+	if left_before == left_after:
+		return { "dir": 0, "t": -1.0 }
+	var dx: float = to_pos.x - from_pos.x
+	if absf(dx) < 1e-6:
+		return { "dir": 0, "t": -1.0 }
+	var t: float = (cut_x - from_pos.x) / dx
+	var y_cross: float = lerpf(from_pos.y, to_pos.y, t)
+	if y_cross < y_range.x or y_cross > y_range.y:
+		return { "dir": 0, "t": -1.0 }
+	return { "dir": 1 if left_before else -1, "t": t }
+
+
+## Deterministic swept check along prev_pos -> next_pos for Checkpoints and FinishLine
+## so high speeds, fast-forward simulation, or tall topological FinishLine hitboxes never
+## tunnel, double-count, or misfire on vertical edge slides.
+func _check_swept_gates(from_pos: Vector2, to_pos: Vector2) -> void:
+	if not track or svector == Vector2i.ZERO:
+		return
+	var hits: Array[Dictionary] = []
+	var pad := Vector2(12.0, 12.0)
+
+	for cp in track.checkpoints:
+		if not cp:
+			continue
+		var sz: Vector2 = cp.gate_size + pad * 2.0
+		var rect := Rect2(cp.global_position - sz * 0.5, sz)
+		var t := _segment_rect_t(from_pos, to_pos, rect, false)
+		if t >= 0.0:
+			hits.append({ "t": t, "kind": "cp", "node": cp })
+
+	var fl: FinishLine = track.get_node_or_null("FinishLine") as FinishLine
+	if fl:
+		var cross := _check_finish_line_crossing(fl, from_pos, to_pos)
+		var dir: int = int(cross["dir"])
+		if dir != 0:
+			hits.append({ "t": float(cross["t"]), "kind": "finish", "dir": dir })
+
+	if hits.size() > 1:
+		hits.sort_custom(func(h1: Dictionary, h2: Dictionary): return float(h1["t"]) < float(h2["t"]))
+
+	for h in hits:
+		if h["kind"] == "cp":
+			checkpoint_enter(h["node"] as Checkpoint)
+		elif h["kind"] == "finish":
+			if int(h["dir"]) > 0:
+				finish_enter()
+			else:
+				finish_exit()
 
 #TODO should be a global or something idk
 func grid2pix(g: Vector2) -> Vector2:
@@ -270,12 +412,13 @@ func _on_area_2d_body_entered(body):
 #	return
 	crash()
 
-# collision with area2d: another car or the finish line
+# collision with area2d: another car, checkpoint, or out-of-bounds
+# (FinishLine lap crossing is handled deterministically in _check_swept_gates via exact signed centerline crossing)
 func _on_area_2d_area_entered(area):
-	print('%s area entered: %s, ismyturn: %s, ismoving: %s' % [name, area.get_parent().name, is_my_turn, is_moving])
-	if area.get_parent() is FinishLine: finish_enter()
+	if area.get_parent() is FinishLine: return
+	elif area.get_parent() is Checkpoint: checkpoint_enter(area.get_parent())
 	elif area.has_meta("collision"): crash()
 	elif is_my_turn and is_moving and area.get_parent() is Car: crash()
 
-func _on_area_2d_area_exited(area):
-	if area.get_parent() is FinishLine: finish_exit()
+func _on_area_2d_area_exited(_area):
+	pass

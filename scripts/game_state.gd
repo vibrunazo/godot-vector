@@ -6,6 +6,8 @@ var cars: Array[Car]
 var is_ready: bool = true
 ## if true, one of the cars have already won and the game has sped up
 var is_sped_up: bool = false
+## if true, RaceGame is playing back a race replay
+var is_replaying: bool = false
 
 ## returns whether this car is ahead of a player controlled car
 ## used by the AI to know whether it should take it easy on the noob

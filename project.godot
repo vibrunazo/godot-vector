@@ -11,8 +11,8 @@ config_version=5
 [application]
 
 config/name="Vector"
-run/main_scene="res://scenes/map.tscn"
-config/features=PackedStringArray("4.2", "GL Compatibility")
+run/main_scene="res://scenes/main_menu.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
@@ -162,4 +162,3 @@ debug_speed={
 renderer/rendering_method="gl_compatibility"
 renderer/rendering_method.mobile="gl_compatibility"
 textures/vram_compression/import_etc2_astc=true
-anti_aliasing/quality/screen_space_aa=1
