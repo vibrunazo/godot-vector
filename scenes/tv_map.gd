@@ -195,7 +195,7 @@ func _start_race(level_id: String, car_states: Array) -> bool:
 		_cars.append(car)
 		_targets.append(car.position)
 		var label := Label.new()
-		label.add_theme_font_size_override("font_size", 40)
+		label.add_theme_font_size_override("font_size", 36)
 		label.add_theme_color_override("font_color", car.color.lightened(0.3))
 		label.size_flags_vertical = Control.SIZE_FILL
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -247,7 +247,8 @@ func _apply_car_state(i: int, state: Dictionary) -> void:
 			car.car_history.hide_dots()
 
 	var progress: String = "FINISHED" if car.is_finished else "%d/%d" % [clampi(car.laps, 0, _max_laps), _max_laps]
-	_labels[i].text = "%d. %s  %s" % [car.race_pos, car.pilot_name, progress]
+	# the speed is written like in the phone's standings
+	_labels[i].text = "%d. %s\n%s  %s" % [car.race_pos, car.pilot_name, car.svector, progress]
 	# the title is the first child of the bar
 	bar.move_child(_labels[i], clampi(car.race_pos, 1, _labels.size()))
 
@@ -263,22 +264,28 @@ func _fit_track() -> void:
 	camera.position = bounds.get_center() - (area.get_center() - view * 0.5) / fit
 
 
-## Cars are only a few pixels wide at this zoom, so a ring and a name make them easy to find
+## Cars are only a few pixels wide at this zoom, so a ring, a name and the speed make them easy to follow
 func _draw_markers() -> void:
-	var font: Font = markers.get_theme_default_font()
-	var names: Array[Rect2] = []
-	# The player goes first, so it is the one that keeps its name when cars are close together
+	var texts: Array[Rect2] = []
+	# The player goes first, so it is the one that keeps its texts when cars are close together
 	for i in range(_cars.size() - 1, -1, -1):
 		var car: Car = _cars[i]
 		var pos: Vector2 = car.get_global_transform_with_canvas().origin
-		var ring_color: Color = car.color.lightened(0.3)
+		var color: Color = car.color.lightened(0.3)
 		markers.draw_arc(pos, RING_RADIUS, 0, TAU, 32, Color(0, 0, 0, 0.8), 8.0, true)
-		markers.draw_arc(pos, RING_RADIUS, 0, TAU, 32, ring_color, 4.0, true)
-		var name_size: Vector2 = font.get_string_size(car.pilot_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE)
-		var name_pos := pos + Vector2(-name_size.x * 0.5, -RING_RADIUS - 8.0)
-		var name_rect := Rect2(name_pos - Vector2(0, name_size.y), name_size)
-		if names.any(func(other: Rect2) -> bool: return other.intersects(name_rect)):
-			continue
-		names.append(name_rect)
-		markers.draw_string_outline(font, name_pos, car.pilot_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, 8, Color(0, 0, 0, 0.9))
-		markers.draw_string(font, name_pos, car.pilot_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, ring_color)
+		markers.draw_arc(pos, RING_RADIUS, 0, TAU, 32, color, 4.0, true)
+		_draw_text(car.pilot_name, pos - Vector2(0, RING_RADIUS + 8.0), color, texts)
+		_draw_text(str(car.svector), pos + Vector2(0, RING_RADIUS + NAME_SIZE), color, texts)
+
+
+## Draws a centered text, unless it would cover one of the others
+func _draw_text(text: String, pos: Vector2, color: Color, others: Array[Rect2]) -> void:
+	var font: Font = markers.get_theme_default_font()
+	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE)
+	pos.x -= text_size.x * 0.5
+	var rect := Rect2(pos - Vector2(0, text_size.y), text_size)
+	if others.any(func(other: Rect2) -> bool: return other.intersects(rect)):
+		return
+	others.append(rect)
+	markers.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, 8, Color(0, 0, 0, 0.9))
+	markers.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, color)
