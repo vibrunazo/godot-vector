@@ -132,3 +132,4 @@ Affinity 3.3+ (`Canva.Affinity`) is installed on this machine with its built-in 
 - `TV MAP` (`scenes/tv_button.gd`, main menu and pause menu) turns it on and shows the status. It is off by default.
 - To test without a TV, run `res://scenes/tv_map.tscn` on a PC and the game on a phone, or both on the same PC.
 - The "Android TV" export preset builds the TV app. It has the feature `vectortv`, which picks the main scene in `project.godot`, and it is 32-bit ARM like many TVs. Only a Gradle build can add the app to the TV's home screen, so install the Android build template first (Project > Install Android Build Template). The normal "Android" preset doesn't need it.
+- Before raising the Android target SDK to 37, both apps must ask for the `ACCESS_LOCAL_NETWORK` permission at runtime, or they can't find each other on Android 17 and newer.
