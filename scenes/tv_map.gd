@@ -115,15 +115,19 @@ func _drop_phone() -> void:
 func _receive(delta: float) -> void:
 	_tcp.poll()
 	_silence_time += delta
-	# Only the newest state matters. Packets that arrived before the phone left still count
-	var data := PackedByteArray()
+	# Only the newest state matters, but every sound. Packets that arrived before the phone left still count
+	var newest: Dictionary = {}
+	var sounds: Array = []
 	while _packets.get_available_packet_count() > 0:
-		data = _packets.get_packet()
-	if data:
-		_silence_time = 0.0
-		var state: Variant = bytes_to_var(data)
+		var state: Variant = bytes_to_var(_packets.get_packet())
 		if state is Dictionary:
-			apply_state(state)
+			newest = state
+			sounds.append_array(state.get("sounds", []))
+	if newest:
+		_silence_time = 0.0
+		apply_state(newest)
+		for sound: Array in sounds:
+			_play_sound(sound)
 	if _tcp.get_status() != StreamPeerTCP.STATUS_CONNECTED or _silence_time > SILENCE_TIMEOUT:
 		_drop_phone()
 		_show_waiting()
@@ -131,7 +135,7 @@ func _receive(delta: float) -> void:
 	_ping_time -= delta
 	if _ping_time <= 0.0:
 		_ping_time = PING_INTERVAL
-		_tcp.put_partial_data(PackedByteArray([1]))
+		_tcp.put_partial_data(PackedByteArray([TvLink.PING_WITH_SOUND]))
 
 
 ## Shows a state made by TvLink.get_state
@@ -151,6 +155,17 @@ func apply_state(state: Dictionary) -> void:
 	_max_laps = int(state.get("max_laps", 0))
 	for i in _cars.size():
 		_apply_car_state(i, car_states[i])
+
+
+## Plays a sound sent by TvLink: [car index, move length, turn], or only the car index for a crash
+func _play_sound(sound: Array) -> void:
+	var i: int = sound[0]
+	if i < 0 or i >= _cars.size():
+		return
+	if sound.size() == 3:
+		_cars[i].play_replay_move_audio(sound[1], sound[2])
+	else:
+		_cars[i].play_replay_crash_audio()
 
 
 func _start_race(level_id: String, car_states: Array) -> bool:
@@ -175,6 +190,7 @@ func _start_race(level_id: String, car_states: Array) -> bool:
 		cars_parent.add_child(car)
 		# it only looks like a car, it must not crash into anything
 		car.set_replay_physics_enabled(false)
+		car.set_audio_heard_everywhere()
 		car.selection_sprite.visible = false
 		_cars.append(car)
 		_targets.append(car.position)

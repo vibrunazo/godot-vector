@@ -161,19 +161,23 @@ func move():
 
 func play_move_audio(turn: int):
 	if GameState.is_sped_up: return
-	$AudioVroom.pitch_scale = 0.8 + svector.length() * 0.05
-	$AudioVroom.play()
-	if turn % 2: $AudioVroom2.play()
-	else: $AudioVroom3.play()
+	play_replay_move_audio(svector.length(), turn)
 
 func play_replay_move_audio(vec_len: float, turn_idx: int) -> void:
 	$AudioVroom.pitch_scale = 0.8 + vec_len * 0.05
 	$AudioVroom.play()
 	if turn_idx % 2: $AudioVroom2.play()
 	else: $AudioVroom3.play()
+	TvLink.add_move_sound(self, vec_len, turn_idx)
 
 func play_replay_crash_audio() -> void:
 	$AudioBoom.play()
+	TvLink.add_crash_sound(self)
+
+## Sounds get quieter and stop far from the middle of the screen, this keeps them loud on a whole track
+func set_audio_heard_everywhere() -> void:
+	for player: AudioStreamPlayer2D in [$AudioVroom, $AudioVroom2, $AudioVroom3, $AudioBoom]:
+		player.max_distance = 100000.0
 
 func set_replay_physics_enabled(enabled: bool) -> void:
 	var area: Area2D = get_node_or_null("Area2D")
@@ -273,7 +277,7 @@ func crash():
 	svector = Vector2i(0, 0)
 	## TODO play crash anim here
 	$AudioVroom.stop()
-	$AudioBoom.play()
+	play_replay_crash_audio()
 	await get_tree().create_timer(0.3).timeout
 	update_pos_from_grid()
 	end_turn()
