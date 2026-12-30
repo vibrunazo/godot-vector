@@ -29,6 +29,18 @@ func _register_checkpoints() -> void:
 	checkpoints.sort_custom(func(a: Checkpoint, b: Checkpoint): return a.order_index < b.order_index)
 
 
+## Returns the area covered by the road tiles, without the grass around them
+func get_road_bounds() -> Rect2:
+	var tile_size: float = 640.0
+	var bounds := Rect2()
+	for cell in tilemap.get_used_cells(0):
+		if tilemap.get_cell_atlas_coords(0, cell) == Vector2i(0, 3):
+			continue
+		var tile := Rect2(Vector2(cell) * tile_size, Vector2.ONE * tile_size)
+		bounds = bounds.merge(tile) if bounds.has_area() else tile
+	return bounds
+
+
 func get_checkpoint_count() -> int:
 	return checkpoints.size()
 

@@ -210,30 +210,15 @@ func fit_track_overview(track: Track) -> void:
 	is_focused = false
 	if not track or not track.tilemap:
 		return
-	var tm: TileMap = track.tilemap
-	var min_x := INF
-	var min_y := INF
-	var max_x := -INF
-	var max_y := -INF
-	var tile_sz := 640.0
-	for cell in tm.get_used_cells(0):
-		var atlas := tm.get_cell_atlas_coords(0, cell)
-		if atlas == Vector2i(0, 3):
-			continue
-		var wx: float = cell.x * tile_sz
-		var wy: float = cell.y * tile_sz
-		min_x = minf(min_x, wx)
-		min_y = minf(min_y, wy)
-		max_x = maxf(max_x, wx + tile_sz)
-		max_y = maxf(max_y, wy + tile_sz)
-	if min_x == INF:
+	var road := track.get_road_bounds()
+	if not road.has_area():
 		return
 	var pad_x := 380.0
 	var pad_top := 300.0
 	var pad_bot := 700.0
 	var bounds := Rect2(
-		Vector2(min_x - pad_x, min_y - pad_top),
-		Vector2((max_x - min_x) + pad_x * 2.0, (max_y - min_y) + pad_top + pad_bot)
+		road.position - Vector2(pad_x, pad_top),
+		road.size + Vector2(pad_x * 2.0, pad_top + pad_bot)
 	)
 	var vp := get_viewport_rect().size
 	if vp.x <= 0.0 or vp.y <= 0.0:

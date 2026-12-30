@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://scenes/hud.gd" id="1_3cqiv"]
 [ext_resource type="Script" path="res://scenes/fps_button.gd" id="1_fps"]
+[ext_resource type="Script" path="res://scenes/tv_button.gd" id="1_tv"]
 [ext_resource type="Theme" uid="uid://cjawlepta8ffg" path="res://res/theme/my_theme.tres" id="2_hjswm"]
 [ext_resource type="Texture2D" uid="uid://mfhx1wl1m76p" path="res://assets/tex/ui/zoom+.png" id="3_0g2mn"]
 [ext_resource type="Texture2D" uid="uid://clcvt0uk18roo" path="res://assets/tex/ui/arrow-up.png" id="3_mawvc"]
@@ -599,6 +600,16 @@ theme_override_styles/normal = SubResource("StyleBox_hud_btn")
 theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
 theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
 script = ExtResource("1_fps")
+
+[node name="ButtonPauseTv" type="Button" parent="PauseOverlay/Center/PausePanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 88)
+layout_mode = 2
+theme_override_font_sizes/font_size = 44
+theme_override_styles/normal = SubResource("StyleBox_hud_btn")
+theme_override_styles/hover = SubResource("StyleBox_hud_btn_hover")
+theme_override_styles/pressed = SubResource("StyleBox_hud_btn_hover")
+clip_text = true
+script = ExtResource("1_tv")
 
 [node name="ButtonPauseQuit" type="Button" parent="PauseOverlay/Center/PausePanel/Margin/VBox"]
 unique_name_in_owner = true

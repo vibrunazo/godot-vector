@@ -121,3 +121,12 @@ Affinity 3.3+ (`Canva.Affinity`) is installed on this machine with its built-in 
 
 - Mobile is capped by `Config.mobile_max_fps` (default 60; options in `MOBILE_FPS_OPTIONS`, 0 is unlimited), saved in `user://config.cfg`. Desktop is never capped.
 - `scenes/fps_button.gd` is the setting button (main menu and pause menu). It hides itself on desktop; set `Config.is_mobile = true` before loading the scene to test it there.
+
+---
+
+## 7. TV Map (Second Display)
+
+- During a race the `TvScreen` autoload (`scripts/tv_screen.gd`) shows the whole track on a TV when Android gives the app a second display (screen casting or a cable). Nothing is installed on the TV. Casts that only mirror the phone give no second display, and the button then says `NO TV FOUND`.
+- `scenes/tv_map.gd` is the picture: a `SubViewport` on the same `World2D` as the phone, with its own camera.
+- `scripts/android_second_display.gd` opens the window with Android's Presentation API through `JavaClassWrapper`, so the normal non-Gradle export keeps working. It reads private fields of Godot's `GLSurfaceView` (checked with 4.8): test it again after a Godot upgrade.
+- To test without a TV: `adb shell settings put global overlay_display_devices 1920x1080/160` simulates a second display, `none` removes it. `adb logcat -s godot` shows every display found and the TV status.

@@ -57,6 +57,11 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	TvScreen.start_race($RaceGame)
+
+
+func _exit_tree() -> void:
+	TvScreen.end_race($RaceGame)
 
 
 func _notification(what: int) -> void:
