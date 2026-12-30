@@ -1,7 +1,7 @@
 ## Game autoload with global values, level registry, Tournament/Practice modes, and persistence
 extends Node
 
-const BUILD_DATE := "2026-12-29 21:55"
+const BUILD_DATE := "2026-12-29 20:01"
 const SAVE_PATH := "user://progress.cfg"
 
 enum Mode { PRACTICE, TOURNAMENT }
@@ -140,6 +140,10 @@ const LEVELS: Array[Dictionary] = [
 
 func _ready() -> void:
 	print('ini game.gd')
+	# Android reports a stylus (S Pen) as a mouse, so mirror it as touch to let it pan the camera like a finger.
+	# Set here because Godot ignores the matching project setting on devices with a touchscreen.
+	if OS.has_feature("mobile"):
+		Input.emulate_touch_from_mouse = true
 	_load_progress()
 
 

@@ -101,7 +101,7 @@ Affinity 3.3+ (`Canva.Affinity`) is installed on this machine with its built-in 
 
 ## 5. Adding New Tracks & Crossing Anti-Cheat
 
-- Register new tracks in `LEVELS` inside `scripts/game.gd` (ordered easiest → hardest; used by both Tournament and Practice Level Select).
+- Register new tracks in `LEVELS` inside `scripts/game.gd` (ordered easiest → hardest; used by both Tournament and Practice Level Select). The race minimap (`scenes/minimap.gd`) draws the road from `preview_points` and `finish_tile`, so they must match the real corner tiles.
 - `scenes/map.gd` dynamically swaps the `Track` node in `_enter_tree()`, positions the 4 cars relative to `track.start_grid_pos`, and assigns bot difficulties.
 - **Single-loop tracks (topological FinishLine sensor)**: Customize `sensor_up_cells` and `sensor_down_cells` on `FinishLine` (`scenes/finish_line.gd`) so its invisible vertical sensor reaches from the top `OutOfBounds` border straight through the road into the solid infield barrier below (stopping above the bottom return straight). `Car._check_finish_line_crossing()` uses exact signed centerline crossing (`left -> right = +1`, `right -> left = -1`), making shortcut loops around the finish line mathematically impossible without needing checkpoints.
 - **Crossings / Figure-8 tracks**: Add ordered `Checkpoint` (`scenes/checkpoint.tscn`) children under a `Checkpoints` node on the `Track`. Each checkpoint defines `order_index`, `required_direction`, `gate_size`, and `curve_offset` along `Path2D`. Cars must cross every checkpoint in order and in the required direction before `FinishLine` increments `laps`, `Car._check_swept_gates()` runs deterministic segment-vs-AABB crossing checks every turn (preventing high-speed or fast-forward tunneling), and `Track.get_car_lap_offset()` restricts curve search to the car's active checkpoint segment so neither AI bots nor race standings get confused at self-intersections.
@@ -112,5 +112,12 @@ Affinity 3.3+ (`Canva.Affinity`) is installed on this machine with its built-in 
 
 - Car node names (`Car`..`Car4`, player is `Car4`) are ids used for points and colors. Never show them; use `car.pilot_name` or `Game.get_pilot_name(id)`.
 - AI names come from the mathematicians in `scripts/pilot_names.gd`. Tournament rivals are saved in `progress.cfg` and stay the same for all races; Practice picks new ones each time a level is selected.
-- The player's name is typed in the main menu and saved by `Config` in `user://config.cfg`.
+- The player's name is typed in the main menu and saved by `Config` in `user://config.cfg`. Until they type one, it is a random mathematician, saved as `default_name`.
 - `Iceland-Regular.ttf` lacks some letters (e.g. `ő`), check new names against it.
+
+---
+
+## 7. Mobile Frame Rate
+
+- Mobile is capped by `Config.mobile_max_fps` (default 60; options in `MOBILE_FPS_OPTIONS`, 0 is unlimited), saved in `user://config.cfg`. Desktop is never capped.
+- `scenes/fps_button.gd` is the setting button (main menu and pause menu). It hides itself on desktop; set `Config.is_mobile = true` before loading the scene to test it there.

@@ -1,9 +1,10 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scenes/main_menu.gd" id="1_script"]
 [ext_resource type="Theme" uid="uid://cjawlepta8ffg" path="res://res/theme/my_theme.tres" id="2_theme"]
 [ext_resource type="Script" path="res://scenes/menu_bg.gd" id="3_bg"]
 [ext_resource type="Texture2D" uid="uid://cwt2m6bkuudux" path="res://assets/tex/bg-radial.png" id="4_radial"]
+[ext_resource type="Script" path="res://scenes/fps_button.gd" id="5_fps"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font_size = 156
@@ -216,6 +217,25 @@ layout_mode = 2
 text = "6 Circuits  |  Score championship points across every race"
 label_settings = SubResource("LabelSettings_hint")
 horizontal_alignment = 1
+
+[node name="FpsButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -384.0
+offset_top = -98.0
+offset_right = -24.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("StyleBox_secondary_normal")
+theme_override_styles/hover = SubResource("StyleBox_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_secondary_hover")
+script = ExtResource("5_fps")
 
 [node name="BuildDateLabel" type="Label" parent="."]
 unique_name_in_owner = true
