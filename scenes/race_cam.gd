@@ -4,6 +4,8 @@ class_name RaceCam
 
 @export var car: Car
 @export var ZOOM_RESET: float = 0.5
+## Replaces ZOOM_RESET on mobile, where the same view is physically much smaller
+@export var ZOOM_RESET_MOBILE: float = 0.85
 @export var ZOOM_FOCUS: float = 1.0
 @export var ZOOM_MIN: float = 0.15
 @export var ZOOM_MAX: float = 2.0
@@ -30,6 +32,12 @@ var _pan_id: int = -1
 var _pan_start_pos: Vector2 = Vector2.ZERO
 var _pan_prev_pos: Vector2 = Vector2.ZERO
 var is_panning: bool = false
+
+
+func _ready() -> void:
+	if Config.is_mobile:
+		ZOOM_RESET = ZOOM_RESET_MOBILE
+		zoom = Vector2(ZOOM_RESET, ZOOM_RESET)
 
 
 func _input(event: InputEvent) -> void:
