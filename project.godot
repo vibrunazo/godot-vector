@@ -12,6 +12,7 @@ config_version=5
 
 config/name="Vector"
 run/main_scene="res://scenes/main_menu.tscn"
+run/main_scene.vectortv="res://scenes/tv_map.tscn"
 config/features=PackedStringArray("4.8", "GL Compatibility")
 config/icon="res://icon.svg"
 
@@ -20,6 +21,7 @@ config/icon="res://icon.svg"
 Game="*res://scripts/game.gd"
 Config="*res://scripts/config.gd"
 GameState="*res://scripts/game_state.gd"
+TvLink="*res://scripts/tv_link.gd"
 
 [debug]
 

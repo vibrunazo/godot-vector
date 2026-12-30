@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://scenes/menu_bg.gd" id="3_bg"]
 [ext_resource type="Texture2D" uid="uid://cwt2m6bkuudux" path="res://assets/tex/bg-radial.png" id="4_radial"]
 [ext_resource type="Script" path="res://scenes/fps_button.gd" id="5_fps"]
+[ext_resource type="Script" path="res://scenes/tv_button.gd" id="6_tv"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_title"]
 font_size = 156
@@ -236,6 +237,26 @@ theme_override_styles/normal = SubResource("StyleBox_secondary_normal")
 theme_override_styles/hover = SubResource("StyleBox_secondary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_secondary_hover")
 script = ExtResource("5_fps")
+
+[node name="TvButton" type="Button" parent="."]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -624.0
+offset_top = -188.0
+offset_right = -24.0
+offset_bottom = -114.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_override_font_sizes/font_size = 34
+theme_override_styles/normal = SubResource("StyleBox_secondary_normal")
+theme_override_styles/hover = SubResource("StyleBox_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_secondary_hover")
+clip_text = true
+script = ExtResource("6_tv")
 
 [node name="BuildDateLabel" type="Label" parent="."]
 unique_name_in_owner = true

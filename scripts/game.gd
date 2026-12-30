@@ -1,7 +1,7 @@
 ## Game autoload with global values, level registry, Tournament/Practice modes, and persistence
 extends Node
 
-const BUILD_DATE := "2026-12-29 21:16"
+const BUILD_DATE := "2026-12-30 11:26"
 const SAVE_PATH := "user://progress.cfg"
 
 enum Mode { PRACTICE, TOURNAMENT }

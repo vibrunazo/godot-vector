@@ -121,3 +121,15 @@ Affinity 3.3+ (`Canva.Affinity`) is installed on this machine with its built-in 
 
 - Mobile is capped by `Config.mobile_max_fps` (default 60; options in `MOBILE_FPS_OPTIONS`, 0 is unlimited), saved in `user://config.cfg`. Desktop is never capped.
 - `scenes/fps_button.gd` is the setting button (main menu and pause menu). It hides itself on desktop; set `Config.is_mobile = true` before loading the scene to test it there.
+
+---
+
+## 8. TV Map (Vector TV App)
+
+- During a race a TV on the same home network can show the whole track. The TV runs its own small app, "Vector TV", and the phone (or PC) sends it the race. Nothing is played on the TV and it needs no buttons.
+- Phone side: the `TvLink` autoload (`scripts/tv_link.gd`). It asks every address of the local network over UDP, then sends the state from `TvLink.get_state` over TCP (both port 45871). Raise `TvLink.PROTOCOL` when that state changes, so old versions say so instead of drawing it wrong.
+- TV side: `scenes/tv_map.tscn` (`TvMap`). It uses the game's own tracks and cars, so a new track needs a new Vector TV build too.
+- `TV MAP` (`scenes/tv_button.gd`, main menu and pause menu) turns it on and shows the status. It is off by default.
+- To test without a TV, run `res://scenes/tv_map.tscn` on a PC and the game on a phone, or both on the same PC.
+- The "Android TV" export preset builds the TV app. It has the feature `vectortv`, which picks the main scene in `project.godot`, and it is 32-bit ARM like many TVs. Only a Gradle build can add the app to the TV's home screen, so install the Android build template first (Project > Install Android Build Template). The normal "Android" preset doesn't need it.
+- Before raising the Android target SDK to 37, both apps must ask for the `ACCESS_LOCAL_NETWORK` permission at runtime, or they can't find each other on Android 17 and newer.
