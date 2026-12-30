@@ -1,0 +1,120 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/tv_map.gd" id="1_tv"]
+[ext_resource type="PackedScene" path="res://scenes/grid.tscn" id="2_grid"]
+[ext_resource type="Theme" path="res://res/theme/my_theme.tres" id="3_theme"]
+[ext_resource type="Script" path="res://scenes/menu_bg.gd" id="4_bg"]
+
+[node name="TvMap" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("3_theme")
+script = ExtResource("1_tv")
+
+[node name="Camera" type="Camera2D" parent="."]
+
+[node name="World" type="Control" parent="."]
+anchors_preset = 0
+
+[node name="Grid" parent="World" instance=ExtResource("2_grid")]
+layout_mode = 1
+
+[node name="VectorsShadows" type="Control" parent="World"]
+unique_name_in_owner = true
+anchors_preset = 0
+
+[node name="Vectors" type="Control" parent="World"]
+unique_name_in_owner = true
+anchors_preset = 0
+
+[node name="Cars" type="Control" parent="World"]
+unique_name_in_owner = true
+anchors_preset = 0
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="RaceUI" type="Control" parent="UILayer"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("3_theme")
+
+[node name="Markers" type="Control" parent="UILayer/RaceUI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="BarBackground" type="ColorRect" parent="UILayer/RaceUI"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 110.0
+color = Color(0.06, 0.1, 0.14, 0.9)
+
+[node name="Bar" type="HBoxContainer" parent="UILayer/RaceUI"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 32.0
+offset_right = -32.0
+offset_bottom = 110.0
+theme_override_constants/separation = 48
+
+[node name="TitleLabel" type="Label" parent="UILayer/RaceUI/Bar"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+theme_override_font_sizes/font_size = 44
+vertical_alignment = 1
+clip_text = true
+
+[node name="Waiting" type="Control" parent="UILayer"]
+unique_name_in_owner = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme = ExtResource("3_theme")
+
+[node name="Background" type="Control" parent="UILayer/Waiting"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("4_bg")
+
+[node name="VBox" type="VBoxContainer" parent="UILayer/Waiting"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="TitleLabel" type="Label" parent="UILayer/Waiting/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 160
+text = "VECTOR TV"
+horizontal_alignment = 1
+
+[node name="MessageLabel" type="Label" parent="UILayer/Waiting/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 52
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="AddressLabel" type="Label" parent="UILayer/Waiting/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.72, 0.86, 1)
+theme_override_font_sizes/font_size = 34
+horizontal_alignment = 1

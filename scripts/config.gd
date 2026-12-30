@@ -13,8 +13,8 @@ var player_name: String = ""
 var default_name: String = ""
 ## Highest frame rate the game runs at on mobile, 0 means no limit. Not used on desktop
 var mobile_max_fps: int = DEFAULT_MOBILE_FPS
-## Whether to show the whole track on a TV when one is connected
-var tv_map: bool = true
+## Whether to look for Vector TV on the local network and send it the races
+var tv_map: bool = false
 var is_mobile: bool = OS.has_feature("mobile")
 
 const SAVE_PATH := "user://config.cfg"
@@ -56,6 +56,7 @@ func clean_fps(new_fps: int) -> int:
 ## turns the map on the TV on or off and saves it
 func set_tv_map(is_enabled: bool) -> void:
 	tv_map = is_enabled
+	TvLink.set_enabled(is_enabled)
 	save_config()
 
 func apply_max_fps() -> void:
@@ -74,7 +75,7 @@ func load_config() -> void:
 	var file := ConfigFile.new()
 	file.load(SAVE_PATH) # a missing file just means there is nothing saved yet
 	mobile_max_fps = clean_fps(int(file.get_value("video", "mobile_max_fps", DEFAULT_MOBILE_FPS)))
-	tv_map = bool(file.get_value("video", "tv_map", true))
+	tv_map = bool(file.get_value("video", "tv_map", false))
 	var saved_name: String = str(file.get_value("player", "name", ""))
 	if saved_name == OLD_DEFAULT_NAME:
 		saved_name = ""
