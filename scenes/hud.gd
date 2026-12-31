@@ -7,6 +7,7 @@ extends Control
 @onready var button_follow: ButtonSwitch = %ButtonFollow
 @onready var panel_following = %PanelFollowing
 @onready var track_info_label: Label = %TrackInfoLabel
+@onready var pad_hint_label: Label = %PadHintLabel
 @onready var status_banner: Label = %StatusBanner
 @onready var build_date_label: Label = %BuildDateLabel
 @onready var button_gear: Button = %ButtonGear
@@ -80,11 +81,37 @@ func _ready():
 	build_score_labels()
 	button_follow.update_state(Config.follow_mode)
 	update_follow_indicator()
+	update_pad_hint()
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		toggle_pause()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not event is InputEventJoypadButton or not event.pressed:
+		return
+	var is_menu_open: bool = pause_overlay.visible or game.is_replaying
+	if event.button_index == JOY_BUTTON_START or (event.button_index == JOY_BUTTON_B and is_menu_open):
+		toggle_pause()
+
+
+## The button a controller starts on, null while racing. Called by Gamepad
+func get_pad_focus() -> Control:
+	if pause_overlay.visible:
+		return button_resume
+	if winner_overlay.visible:
+		return button_next_level if button_next_level.visible else button_race_again
+	if replay_bar.visible:
+		return button_replay_play
+	return null
+
+
+func update_pad_hint() -> void:
+	pad_hint_label.visible = Gamepad.is_used and not game.is_simulating_finish and not game.race_over
+	if pad_hint_label.visible:
+		pad_hint_label.text = Gamepad.get_race_hint()
 
 
 func register_signals():
@@ -105,6 +132,7 @@ func register_signals():
 	button_replay_speed.pressed.connect(_on_replay_speed_pressed)
 	button_replay_cam.pressed.connect(_on_replay_cam_pressed)
 	button_replay_exit.pressed.connect(_on_replay_exit_pressed)
+	Gamepad.used_changed.connect(update_pad_hint)
 	replay_slider.value_changed.connect(_on_replay_slider_changed)
 	if game:
 		game.update_ui.connect(on_ui_update_requested)
@@ -125,6 +153,7 @@ func toggle_pause() -> void:
 	var next_paused := not pause_overlay.visible
 	pause_overlay.visible = next_paused
 	get_tree().paused = next_paused
+	Gamepad.focus(get_pad_focus())
 
 
 func _on_resume_pressed() -> void:
@@ -135,6 +164,7 @@ func _on_resume_pressed() -> void:
 func _on_simulating_finish_started() -> void:
 	status_banner.text = "SIMULATING REMAINING AI FOR FINAL STANDINGS..."
 	status_banner.visible = true
+	update_pad_hint()
 
 
 func _on_checkpoint_missed(_car: Car) -> void:
@@ -357,6 +387,8 @@ func _on_race_finished(winner: Car, standings: Array[Car], tournament_summary: D
 		button_next_level.text = "NEXT LEVEL"
 
 	winner_overlay.visible = true
+	update_pad_hint()
+	Gamepad.focus(get_pad_focus())
 
 
 func _on_watch_replay_pressed() -> void:
@@ -373,6 +405,7 @@ func _on_replay_started() -> void:
 	replay_bar.visible = true
 	minimap.set_replay_layout(true)
 	_on_replay_updated()
+	Gamepad.focus(get_pad_focus())
 
 
 func _on_replay_ended() -> void:
@@ -382,6 +415,7 @@ func _on_replay_ended() -> void:
 	cam_control.visible = true
 	button_gear.visible = true
 	winner_overlay.visible = true
+	Gamepad.focus(button_watch_replay)
 
 
 func _on_replay_updated() -> void:

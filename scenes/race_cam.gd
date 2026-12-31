@@ -315,5 +315,18 @@ func zoom_reset():
 	start_pos_tween()
 	zoom = Vector2(ZOOM_RESET, ZOOM_RESET)
 
+## Pans by a distance in screen pixels right away, used by controllers
+func pan_screen(screen_delta: Vector2) -> void:
+	_stop_tweens()
+	position = get_screen_center_position() + screen_delta / zoom.x
+	reset_smoothing()
+	cam_modified = true
+	is_focused = false
+	manual_camera_moved.emit()
+
+## Zooms around the middle of the screen
+func zoom_center(factor: float) -> void:
+	_apply_zoom_at(zoom.x * factor, get_viewport_rect().size * 0.5)
+
 func pan(v: Vector2):
 	position += v

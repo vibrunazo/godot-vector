@@ -10,6 +10,17 @@ func _ready() -> void:
 	build_date_label.text = Game.BUILD_DATE
 	back_button.pressed.connect(Game.go_to_main_menu)
 	_build_cards()
+	Gamepad.focus(get_pad_focus())
+
+
+## Called by Gamepad
+func get_pad_focus() -> Control:
+	return top_row.get_child(0)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.is_action_pressed("ui_cancel"):
+		Game.go_to_main_menu()
 
 
 func _notification(what: int) -> void:
@@ -32,7 +43,6 @@ func _create_level_card(index: int, level: Dictionary) -> Button:
 
 	var btn := Button.new()
 	btn.custom_minimum_size = Vector2(540, 350)
-	btn.focus_mode = Control.FOCUS_NONE
 
 	var normal_style := StyleBoxFlat.new()
 	normal_style.bg_color = Color(0.08, 0.11, 0.17, 0.94)

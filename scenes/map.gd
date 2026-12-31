@@ -61,6 +61,11 @@ func _ready() -> void:
 	TvScreen.start_race($RaceGame)
 
 
+## Called by Gamepad
+func get_pad_focus() -> Control:
+	return $UILayer/HUD.get_pad_focus()
+
+
 func _exit_tree() -> void:
 	TvLink.end_race($RaceGame)
 	TvScreen.end_race($RaceGame)

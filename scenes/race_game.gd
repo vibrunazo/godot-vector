@@ -182,6 +182,10 @@ func _input(event):
 	elif event is InputEventMouseButton and event.button_index == 1 and event.pressed and not Input.emulate_touch_from_mouse and event.device != InputEvent.DEVICE_ID_EMULATION:
 		if not _is_point_on_ui_button(event.position):
 			clicked()
+	# Controllers are read by RacePad. A stick at rest sends motion events all the time, which here would
+	# count as a released direction and move the car
+	if not event is InputEventKey:
+		return
 	if event.is_action("ui_down_left") and not event.is_pressed():
 		local_input(Vector2(-1, 1))
 	if event.is_action("ui_down") and not event.is_pressed():
