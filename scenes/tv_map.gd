@@ -2,6 +2,7 @@ class_name TvMap
 extends Control
 
 ## Main scene of Vector TV. Waits for a phone running Vector, then shows the whole track of its race.
+## TvScreen also uses it to draw on a second display of the phone, without any network.
 ## Nothing is played here: the cars are moved to where the phone says, like in a replay.
 
 const BAR_HEIGHT: float = 110.0
@@ -27,6 +28,9 @@ const CAR_SCENE: PackedScene = preload("res://scenes/car.tscn")
 @onready var title_label: Label = %TitleLabel
 @onready var bar: HBoxContainer = %Bar
 
+## Set before adding it to the tree: this runs on the phone and TvScreen calls apply_state
+var is_second_display: bool = false
+
 var _udp := PacketPeerUDP.new()
 var _server := TCPServer.new()
 var _tcp: StreamPeerTCP
@@ -44,10 +48,11 @@ var _labels: Array[Label] = []
 
 
 func _ready() -> void:
-	TvLink.set_enabled(false) # this is the TV, don't search for another one
+	if not is_second_display:
+		TvLink.set_enabled(false) # this is the TV, don't search for another one
+		_listen()
 	markers.draw.connect(_draw_markers)
 	get_viewport().size_changed.connect(_fit_track)
-	_listen()
 	_show_waiting()
 
 
@@ -61,15 +66,16 @@ func _listen() -> void:
 func _show_waiting(message: String = "Open Vector on your phone and turn on TV MAP") -> void:
 	_clear_race()
 	message_label.text = message
-	address_label.visible = _tcp == null
+	address_label.visible = _tcp == null and not is_second_display
 	waiting.visible = true
 	race_ui.visible = false
 	world.visible = false
 
 
 func _process(delta: float) -> void:
-	_answer_searches()
-	_accept_phone()
+	if not is_second_display:
+		_answer_searches()
+		_accept_phone()
 	if _tcp:
 		_receive(delta)
 	_address_time -= delta
@@ -115,15 +121,19 @@ func _drop_phone() -> void:
 func _receive(delta: float) -> void:
 	_tcp.poll()
 	_silence_time += delta
-	# Only the newest state matters. Packets that arrived before the phone left still count
-	var data := PackedByteArray()
+	# Only the newest state matters, but every sound. Packets that arrived before the phone left still count
+	var newest: Dictionary = {}
+	var sounds: Array = []
 	while _packets.get_available_packet_count() > 0:
-		data = _packets.get_packet()
-	if data:
-		_silence_time = 0.0
-		var state: Variant = bytes_to_var(data)
+		var state: Variant = bytes_to_var(_packets.get_packet())
 		if state is Dictionary:
-			apply_state(state)
+			newest = state
+			sounds.append_array(state.get("sounds", []))
+	if newest:
+		_silence_time = 0.0
+		apply_state(newest)
+		for sound: Array in sounds:
+			_play_sound(sound)
 	if _tcp.get_status() != StreamPeerTCP.STATUS_CONNECTED or _silence_time > SILENCE_TIMEOUT:
 		_drop_phone()
 		_show_waiting()
@@ -131,7 +141,7 @@ func _receive(delta: float) -> void:
 	_ping_time -= delta
 	if _ping_time <= 0.0:
 		_ping_time = PING_INTERVAL
-		_tcp.put_partial_data(PackedByteArray([1]))
+		_tcp.put_partial_data(PackedByteArray([TvLink.PING_WITH_SOUND]))
 
 
 ## Shows a state made by TvLink.get_state
@@ -151,6 +161,17 @@ func apply_state(state: Dictionary) -> void:
 	_max_laps = int(state.get("max_laps", 0))
 	for i in _cars.size():
 		_apply_car_state(i, car_states[i])
+
+
+## Plays a sound sent by TvLink: [car index, move length, turn], or only the car index for a crash
+func _play_sound(sound: Array) -> void:
+	var i: int = sound[0]
+	if i < 0 or i >= _cars.size():
+		return
+	if sound.size() == 3:
+		_cars[i].play_replay_move_audio(sound[1], sound[2])
+	else:
+		_cars[i].play_replay_crash_audio()
 
 
 func _start_race(level_id: String, car_states: Array) -> bool:
@@ -175,11 +196,12 @@ func _start_race(level_id: String, car_states: Array) -> bool:
 		cars_parent.add_child(car)
 		# it only looks like a car, it must not crash into anything
 		car.set_replay_physics_enabled(false)
+		car.set_audio_heard_everywhere()
 		car.selection_sprite.visible = false
 		_cars.append(car)
 		_targets.append(car.position)
 		var label := Label.new()
-		label.add_theme_font_size_override("font_size", 40)
+		label.add_theme_font_size_override("font_size", 36)
 		label.add_theme_color_override("font_color", car.color.lightened(0.3))
 		label.size_flags_vertical = Control.SIZE_FILL
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -231,7 +253,8 @@ func _apply_car_state(i: int, state: Dictionary) -> void:
 			car.car_history.hide_dots()
 
 	var progress: String = "FINISHED" if car.is_finished else "%d/%d" % [clampi(car.laps, 0, _max_laps), _max_laps]
-	_labels[i].text = "%d. %s  %s" % [car.race_pos, car.pilot_name, progress]
+	# the speed is written like in the phone's standings
+	_labels[i].text = "%d. %s\n%s  %s" % [car.race_pos, car.pilot_name, car.svector, progress]
 	# the title is the first child of the bar
 	bar.move_child(_labels[i], clampi(car.race_pos, 1, _labels.size()))
 
@@ -247,22 +270,28 @@ func _fit_track() -> void:
 	camera.position = bounds.get_center() - (area.get_center() - view * 0.5) / fit
 
 
-## Cars are only a few pixels wide at this zoom, so a ring and a name make them easy to find
+## Cars are only a few pixels wide at this zoom, so a ring, a name and the speed make them easy to follow
 func _draw_markers() -> void:
-	var font: Font = markers.get_theme_default_font()
-	var names: Array[Rect2] = []
-	# The player goes first, so it is the one that keeps its name when cars are close together
+	var texts: Array[Rect2] = []
+	# The player goes first, so it is the one that keeps its texts when cars are close together
 	for i in range(_cars.size() - 1, -1, -1):
 		var car: Car = _cars[i]
 		var pos: Vector2 = car.get_global_transform_with_canvas().origin
-		var ring_color: Color = car.color.lightened(0.3)
+		var color: Color = car.color.lightened(0.3)
 		markers.draw_arc(pos, RING_RADIUS, 0, TAU, 32, Color(0, 0, 0, 0.8), 8.0, true)
-		markers.draw_arc(pos, RING_RADIUS, 0, TAU, 32, ring_color, 4.0, true)
-		var name_size: Vector2 = font.get_string_size(car.pilot_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE)
-		var name_pos := pos + Vector2(-name_size.x * 0.5, -RING_RADIUS - 8.0)
-		var name_rect := Rect2(name_pos - Vector2(0, name_size.y), name_size)
-		if names.any(func(other: Rect2) -> bool: return other.intersects(name_rect)):
-			continue
-		names.append(name_rect)
-		markers.draw_string_outline(font, name_pos, car.pilot_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, 8, Color(0, 0, 0, 0.9))
-		markers.draw_string(font, name_pos, car.pilot_name, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, ring_color)
+		markers.draw_arc(pos, RING_RADIUS, 0, TAU, 32, color, 4.0, true)
+		_draw_text(car.pilot_name, pos - Vector2(0, RING_RADIUS + 8.0), color, texts)
+		_draw_text(str(car.svector), pos + Vector2(0, RING_RADIUS + NAME_SIZE), color, texts)
+
+
+## Draws a centered text, unless it would cover one of the others
+func _draw_text(text: String, pos: Vector2, color: Color, others: Array[Rect2]) -> void:
+	var font: Font = markers.get_theme_default_font()
+	var text_size: Vector2 = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE)
+	pos.x -= text_size.x * 0.5
+	var rect := Rect2(pos - Vector2(0, text_size.y), text_size)
+	if others.any(func(other: Rect2) -> bool: return other.intersects(rect)):
+		return
+	others.append(rect)
+	markers.draw_string_outline(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, 8, Color(0, 0, 0, 0.9))
+	markers.draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, NAME_SIZE, color)

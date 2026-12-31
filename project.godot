@@ -22,6 +22,7 @@ Game="*res://scripts/game.gd"
 Config="*res://scripts/config.gd"
 GameState="*res://scripts/game_state.gd"
 TvLink="*res://scripts/tv_link.gd"
+TvScreen="*res://scripts/tv_screen.gd"
 
 [debug]
 

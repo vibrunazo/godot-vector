@@ -20,6 +20,9 @@ const SEND_INTERVAL: float = 0.05
 const SEND_INTERVAL_IDLE: float = 1.0
 ## The arrows older than this are fully faded, see CarHistory
 const MAX_HISTORY: int = 32
+## The byte sent by a TV that can play the race sounds. Version 1.18 sends 1 and is silent
+const PING_WITH_SOUND: int = 2
+const MAX_SOUNDS: int = 16
 
 ## short text about the TV, for the settings button
 var status: String = "OFF":
@@ -39,6 +42,15 @@ var _search_time: float = 0.0
 var _wait_time: float = 0.0
 var _send_time: float = 0.0
 var _outgoing := PackedByteArray()
+## Sounds since the last state sent: [car index, move length, turn], a crash only has the car index
+var _sounds: Array[Array] = []
+## The TV plays the race sounds, this device stays silent so they are not heard twice
+var _is_sound_on_tv: bool = false:
+	set(value):
+		if value != _is_sound_on_tv:
+			_is_sound_on_tv = value
+			AudioServer.set_bus_mute(0, value)
+			_sounds.clear()
 
 
 func _ready() -> void:
@@ -66,12 +78,28 @@ func set_enabled(is_enabled: bool) -> void:
 func start_race(race: RaceGame) -> void:
 	_race = race
 	_send_time = 0.0
+	_sounds.clear()
 
 
 ## Called by the Map when its race is removed
 func end_race(race: RaceGame) -> void:
 	if _race == race:
 		_race = null
+		_sounds.clear()
+
+
+## Called by a Car when it plays its own sound
+func add_move_sound(car: Car, length: float, turn: int) -> void:
+	_add_sound(car, [length, turn])
+
+
+func add_crash_sound(car: Car) -> void:
+	_add_sound(car, [])
+
+
+func _add_sound(car: Car, sound: Array) -> void:
+	if _is_sound_on_tv and _race and _sounds.size() < MAX_SOUNDS:
+		_sounds.append([_race.cars.find(car)] + sound)
 
 
 func _process(delta: float) -> void:
@@ -170,7 +198,8 @@ func _process_connection(delta: float) -> void:
 				status = "CONNECTED"
 			var received := _tcp.get_available_bytes()
 			if received > 0:
-				_tcp.get_partial_data(received)
+				var pings: PackedByteArray = _tcp.get_partial_data(received)[1]
+				_is_sound_on_tv = pings.has(PING_WITH_SOUND)
 				_wait_time = 0.0
 			elif _wait_time > SILENCE_TIMEOUT:
 				_disconnect()
@@ -185,6 +214,7 @@ func _disconnect() -> void:
 		_tcp.disconnect_from_host()
 	_tcp = null
 	_outgoing.clear()
+	_is_sound_on_tv = false
 	if _is_connected:
 		_searches_done = 0
 		status = "SEARCHING"
@@ -196,7 +226,10 @@ func _send(delta: float) -> void:
 	_send_time -= delta
 	if _outgoing.is_empty() and _send_time <= 0.0:
 		_send_time = SEND_INTERVAL if _race else SEND_INTERVAL_IDLE
-		var data := var_to_bytes(get_state(_race))
+		var state := get_state(_race)
+		state["sounds"] = _sounds
+		var data := var_to_bytes(state)
+		_sounds.clear()
 		_outgoing.resize(4)
 		_outgoing.encode_u32(0, data.size())
 		_outgoing.append_array(data)
