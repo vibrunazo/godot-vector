@@ -202,6 +202,16 @@ theme_override_styles/hover = SubResource("StyleBox_secondary_hover")
 theme_override_styles/pressed = SubResource("StyleBox_secondary_hover")
 text = "PRACTICE"
 
+[node name="OnlineButton" type="Button" parent="CenterContainer/VBox/ButtonsBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(520, 88)
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+theme_override_styles/normal = SubResource("StyleBox_secondary_normal")
+theme_override_styles/hover = SubResource("StyleBox_secondary_hover")
+theme_override_styles/pressed = SubResource("StyleBox_secondary_hover")
+text = "ONLINE"
+
 [node name="QuitButton" type="Button" parent="CenterContainer/VBox/ButtonsBox"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(520, 74)

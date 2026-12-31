@@ -7,6 +7,7 @@ const NAME_TYPING_Y: float = 120.0
 @onready var tournament_button: Button = %TournamentButton
 @onready var new_tournament_button: Button = %NewTournamentButton
 @onready var practice_button: Button = %PracticeButton
+@onready var online_button: Button = %OnlineButton
 @onready var quit_button: Button = %QuitButton
 @onready var menu_container: Control = $CenterContainer
 @onready var name_edit: LineEdit = %NameEdit
@@ -49,6 +50,7 @@ func _ready() -> void:
 	tournament_button.pressed.connect(_on_tournament_pressed)
 	new_tournament_button.pressed.connect(_on_new_tournament_pressed)
 	practice_button.pressed.connect(_on_practice_pressed)
+	online_button.pressed.connect(Game.go_to_online_menu)
 	quit_button.pressed.connect(_on_quit_pressed)
 
 	if OS.has_feature("web"):

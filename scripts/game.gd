@@ -1,10 +1,10 @@
 ## Game autoload with global values, level registry, Tournament/Practice modes, and persistence
 extends Node
 
-const BUILD_DATE := "2026-12-31 18:45"
+const BUILD_DATE := "2026-12-31 19:55"
 const SAVE_PATH := "user://progress.cfg"
 
-enum Mode { PRACTICE, TOURNAMENT }
+enum Mode { PRACTICE, TOURNAMENT, ONLINE }
 
 const TOURNAMENT_WINNER_POINTS: int = 10
 const TOURNAMENT_RUNNER_BASE_POINTS: int = 9
@@ -25,6 +25,8 @@ var tournament_best_wins: int = 0
 # AI pilot names by car name. Tournament rivals are saved so they stay the same in every race
 var tournament_pilots: Dictionary = {}
 var practice_pilots: Dictionary = {}
+## Who drives each car in an online race: name and is_bot
+var online_seats: Array = []
 
 const LEVELS: Array[Dictionary] = [
 	{
@@ -201,15 +203,27 @@ func continue_tournament() -> void:
 	start_level(clampi(tournament_race_index, 0, LEVELS.size() - 1))
 
 
+## Called on the players' devices and on the server
+func start_online_race(index: int, seats: Array) -> void:
+	mode = Mode.ONLINE
+	online_seats = seats
+	start_level(index)
+
+
 func start_level(index: int) -> void:
 	current_level_index = clampi(index, 0, LEVELS.size() - 1)
-	ensure_pilot_names()
+	if mode != Mode.ONLINE:
+		ensure_pilot_names()
+	reset_time()
+	get_tree().change_scene_to_file("res://scenes/map.tscn")
+
+
+func reset_time() -> void:
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	GameState.is_ready = true
 	GameState.is_sped_up = false
 	GameState.is_replaying = false
-	get_tree().change_scene_to_file("res://scenes/map.tscn")
 
 
 func restart_level() -> void:
@@ -229,21 +243,19 @@ func next_level() -> void:
 
 
 func go_to_main_menu() -> void:
-	get_tree().paused = false
-	Engine.time_scale = 1.0
-	GameState.is_ready = true
-	GameState.is_sped_up = false
-	GameState.is_replaying = false
+	Online.leave()
+	reset_time()
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+
+func go_to_online_menu() -> void:
+	reset_time()
+	get_tree().change_scene_to_file("res://scenes/online_menu.tscn")
 
 
 func go_to_level_select() -> void:
 	mode = Mode.PRACTICE
-	get_tree().paused = false
-	Engine.time_scale = 1.0
-	GameState.is_ready = true
-	GameState.is_sped_up = false
-	GameState.is_replaying = false
+	reset_time()
 	get_tree().change_scene_to_file("res://scenes/level_select.tscn")
 
 
@@ -331,6 +343,9 @@ func ensure_pilot_names() -> void:
 
 ## Returns the display name of who is driving the car with the given node name.
 func get_pilot_name(cname: String) -> String:
+	if mode == Mode.ONLINE:
+		var seat: int = DEFAULT_CAR_NAMES.find(cname)
+		return str(online_seats[seat]["name"]) if seat >= 0 and seat < online_seats.size() else cname
 	if cname == PLAYER_CAR_NAME:
 		return Config.player_name
 	ensure_pilot_names()

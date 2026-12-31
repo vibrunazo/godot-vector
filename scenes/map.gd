@@ -44,19 +44,45 @@ func _enter_tree() -> void:
 				continue
 			var g := fg + start_offsets[i]
 			car.position = Vector2(g.x * Game.cell_size, g.y * Game.cell_size)
+			if Game.mode == Game.Mode.ONLINE and not _setup_online_car(car, i):
+				continue
 			if car.control_type == Car.Controller.AI:
 				var bot := BotDriver.new()
 				bot.difficulty = float(bot_diffs[mini(bot_idx, bot_diffs.size() - 1)])
 				car.ai = bot
 				bot_idx += 1
 
+	if Online.is_client_race():
+		var online_race := OnlineRace.new()
+		online_race.name = "OnlineRace"
+		online_race.game = race_game
+		race_game.online_race = online_race
+		add_child(online_race)
+
 	var cam: RaceCam = get_node_or_null("RaceCam")
 	if cam:
 		cam.position = Vector2((fg.x - 4) * Game.cell_size, fg.y * Game.cell_size)
 
 
+## Sets who drives the car in an online race. Removes it and returns false if nobody does
+func _setup_online_car(car: Car, seat: int) -> bool:
+	if seat >= Game.online_seats.size():
+		$RaceGame.cars.erase(car)
+		car.get_parent().remove_child(car)
+		car.queue_free()
+		return false
+	if Online.is_client_race():
+		var is_you: bool = seat == int(Online.race["you"])
+		car.control_type = Car.Controller.LOCAL if is_you else Car.Controller.REMOTE
+	else:
+		car.control_type = Car.Controller.AI if Game.online_seats[seat]["is_bot"] else Car.Controller.REMOTE
+	return true
+
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	if Online.is_server():
+		Online.server.attach_race($RaceGame)
 	TvLink.start_race($RaceGame)
 	TvScreen.start_race($RaceGame)
 

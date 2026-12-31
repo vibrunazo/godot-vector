@@ -47,6 +47,8 @@ extends Control
 
 var score_labels: Array[Label]
 var _notice_seq: int = 0
+## Until when a notice stays over the turn text of online races
+var _online_notice_time: int = 0
 var _updating_replay_slider: bool = false
 
 const CAR_COLORS: Dictionary = {
@@ -67,6 +69,11 @@ func _ready():
 			lvl["number"], Game.LEVELS.size(), lvl["name"], max_laps
 		]
 		pause_sub_label.text = "Tournament Race %d/%d - %s" % [lvl["number"], Game.LEVELS.size(), lvl["name"]]
+	elif Game.mode == Game.Mode.ONLINE:
+		track_info_label.text = "ONLINE  |  %02d. %s  |  %d LAPS" % [lvl["number"], lvl["name"], max_laps]
+		pause_sub_label.text = "The race goes on - %s" % lvl["name"]
+		button_pause_restart.visible = false
+		button_pause_quit.text = "LEAVE RACE"
 	else:
 		track_info_label.text = "%02d. %s  |  %d LAPS" % [lvl["number"], lvl["name"], max_laps]
 		pause_sub_label.text = "Practice - %02d. %s" % [lvl["number"], lvl["name"]]
@@ -152,13 +159,43 @@ func toggle_pause() -> void:
 		return
 	var next_paused := not pause_overlay.visible
 	pause_overlay.visible = next_paused
-	get_tree().paused = next_paused
+	_set_paused(next_paused)
 	Gamepad.focus(get_pad_focus())
 
 
 func _on_resume_pressed() -> void:
 	pause_overlay.visible = false
-	get_tree().paused = false
+	_set_paused(false)
+
+
+## Online races go on while the menu is open
+func _set_paused(is_paused: bool) -> void:
+	game.is_menu_open = is_paused
+	get_tree().paused = is_paused and Game.mode != Game.Mode.ONLINE
+
+
+func _process(_delta: float) -> void:
+	if game and game.online_race and _online_notice_time <= Time.get_ticks_msec():
+		_update_online_banner()
+
+
+func _update_online_banner() -> void:
+	var text: String = ""
+	if Online.state == Online.State.RECONNECTING:
+		text = Online.status
+	elif game.race_over:
+		pass
+	elif game.is_simulating_finish:
+		text = "SIMULATING REMAINING AI FOR FINAL STANDINGS..."
+	elif game.online_race.turn_time > 0.0 and game.turn_is_open():
+		var car := game.get_car_this_turn()
+		var seconds := ceili(game.online_race.turn_time)
+		if car.control_type == Car.Controller.LOCAL:
+			text = "YOUR TURN  %d" % seconds
+		else:
+			text = "WAITING FOR %s  %d" % [car.pilot_name.to_upper(), seconds]
+	status_banner.visible = not text.is_empty()
+	status_banner.text = text
 
 
 func _on_simulating_finish_started() -> void:
@@ -169,6 +206,7 @@ func _on_simulating_finish_started() -> void:
 
 func _on_checkpoint_missed(_car: Car) -> void:
 	_notice_seq += 1
+	_online_notice_time = Time.get_ticks_msec() + 2800
 	var my_seq := _notice_seq
 	status_banner.text = "FOLLOW THE ROAD ARROWS THROUGH THE CROSSING!"
 	status_banner.visible = true
@@ -237,7 +275,9 @@ func update_car_score(i: int):
 
 
 func _on_primary_win_action() -> void:
-	if Game.mode == Game.Mode.TOURNAMENT and not Game.tournament_active:
+	if Game.mode == Game.Mode.ONLINE:
+		Game.go_to_online_menu()
+	elif Game.mode == Game.Mode.TOURNAMENT and not Game.tournament_active:
 		Game.start_new_tournament()
 	else:
 		Game.next_level()
@@ -380,6 +420,11 @@ func _on_race_finished(winner: Car, standings: Array[Car], tournament_summary: D
 		button_win_levels.visible = false
 		button_next_level.visible = true
 		button_next_level.text = "NEW TOURNAMENT" if is_final_race else "NEXT RACE"
+	elif Game.mode == Game.Mode.ONLINE:
+		button_race_again.visible = false
+		button_win_levels.visible = false
+		button_next_level.visible = true
+		button_next_level.text = "BACK TO LOBBY"
 	else:
 		button_race_again.visible = true
 		button_win_levels.visible = true

@@ -7,8 +7,10 @@ signal turn_end
 signal registered
 signal finished
 signal missed_checkpoint
+signal crashed
 
-enum Controller {LOCAL, AI}
+## REMOTE is an online player on another device
+enum Controller {LOCAL, AI, REMOTE}
 
 @export var color: Color = Color(0.9, 0.2, 0.2)
 @export var control_type: Controller = Controller.LOCAL
@@ -201,6 +203,31 @@ func move_to(new_pos: Vector2i):
 	tween_move.tween_property(self, "position", grid2pix(new_pos), anim_speed)
 	tween_move.tween_callback(on_move_end)
 
+## Only shows a move that the server is making, apply_server_result ends it
+func play_server_move(input: Vector2i) -> void:
+	is_moving = true
+	started_move.emit()
+	var target := grid_pos + svector + input
+	selection_sprite.visible = false
+	car_history.show_target_at(target)
+	car_history.hide_dots()
+	tween_move = create_tween()
+	tween_move.tween_property(self, "position", grid2pix(target), anim_speed)
+
+func play_server_crash() -> void:
+	if tween_move:
+		tween_move.kill()
+	$AudioVroom.stop()
+	play_replay_crash_audio()
+
+func end_server_move() -> void:
+	if tween_move:
+		tween_move.kill()
+	selection_sprite.visible = false
+	car_history.hide_dots()
+	update_pos_from_grid()
+	end_turn()
+
 func update_pos_from_grid():
 	position = grid2pix(grid_pos)
 #	car_history.update_vectors()
@@ -272,6 +299,7 @@ func crash():
 	print('%s crashed' % [name])
 	is_crashed = true
 	last_turn_crashed = true
+	crashed.emit()
 	if tween_move:
 		tween_move.stop()
 	svector = Vector2i(0, 0)
