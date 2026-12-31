@@ -53,6 +53,17 @@ func _ready() -> void:
 
 	if OS.has_feature("web"):
 		quit_button.visible = false
+	Gamepad.focus(get_pad_focus())
+
+
+## Called by Gamepad
+func get_pad_focus() -> Control:
+	return tournament_button
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventJoypadButton and event.is_action_pressed("ui_cancel") and name_edit.is_editing():
+		name_edit.unedit()
 
 
 ## Only runs while typing with an on-screen keyboard, stops the typing when it is dismissed

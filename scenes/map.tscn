@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://res/bot_driver.gd" id="6_rcnfp"]
 [ext_resource type="PackedScene" uid="uid://ct5sd0l3k7rws" path="res://scenes/hud.tscn" id="7_tcvel"]
 [ext_resource type="Script" path="res://scenes/map.gd" id="8_mapgd"]
+[ext_resource type="Script" path="res://scenes/race_pad.gd" id="8_pad"]
 
 [sub_resource type="Resource" id="Resource_hoqvc"]
 script = ExtResource("6_rcnfp")
@@ -92,6 +93,11 @@ color = Color(0.541176, 0.172549, 0.960784, 1)
 [node name="RaceCam" parent="." node_paths=PackedStringArray("car") instance=ExtResource("3_gu565")]
 position = Vector2(1792, 1536)
 car = NodePath("../Cars/Car")
+
+[node name="RacePad" type="Node2D" parent="." node_paths=PackedStringArray("game", "cam")]
+script = ExtResource("8_pad")
+game = NodePath("../RaceGame")
+cam = NodePath("../RaceCam")
 
 [node name="UILayer" type="CanvasLayer" parent="."]
 

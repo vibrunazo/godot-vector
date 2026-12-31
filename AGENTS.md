@@ -136,3 +136,11 @@ Affinity 3.3+ (`Canva.Affinity`) is installed on this machine with its built-in 
 - To test without a TV, run `res://scenes/tv_map.tscn` on a PC and the game on a phone, or both on the same PC.
 - The "Android TV" export preset builds the TV app. It has the feature `vectortv`, which picks the main scene in `project.godot`, and it is 32-bit ARM like many TVs. Only a Gradle build can add the app to the TV's home screen, so install the Android build template first (Project > Install Android Build Template). The normal "Android" preset doesn't need it.
 - Before raising the Android target SDK to 37, both apps must ask for the `ACCESS_LOCAL_NETWORK` permission at runtime, or they can't find each other on Android 17 and newer.
+
+---
+
+## 9. Controllers
+
+- The `Gamepad` autoload (`scripts/gamepad.gd`) knows which controller is in use and whether the player is using it. `RacePad` (`scenes/race_pad.gd`) drives with it: left stick or D-pad aims, A / X (PlayStation) moves, right stick pans, L1/R1 zoom, Y / Triangle centers the camera, Start / Options pauses, B / Circle goes back in menus.
+- Never react to a released `ui_*` direction from a stick. A stick at rest keeps sending small motion events, and Godot reports each one as that action, not pressed. That used to drive the car by itself.
+- Menus need a focused button. A scene gives its first one in `get_pad_focus()`, and calls `Gamepad.focus()` when a menu opens. HUD buttons used during a race have focus off, so they never take the controller's input.
