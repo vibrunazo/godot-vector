@@ -13,7 +13,7 @@ var player_name: String = ""
 var default_name: String = ""
 ## Highest frame rate the game runs at on mobile, 0 means no limit. Not used on desktop
 var mobile_max_fps: int = DEFAULT_MOBILE_FPS
-## Whether to look for Vector TV on the local network and send it the races
+## Whether to show the races on a TV, on a second display or in the Vector TV app
 var tv_map: bool = false
 var is_mobile: bool = OS.has_feature("mobile")
 
@@ -56,7 +56,7 @@ func clean_fps(new_fps: int) -> int:
 ## turns the map on the TV on or off and saves it
 func set_tv_map(is_enabled: bool) -> void:
 	tv_map = is_enabled
-	TvLink.set_enabled(is_enabled)
+	TvScreen.update_enabled()
 	save_config()
 
 func apply_max_fps() -> void:

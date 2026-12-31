@@ -2,6 +2,7 @@ class_name TvMap
 extends Control
 
 ## Main scene of Vector TV. Waits for a phone running Vector, then shows the whole track of its race.
+## TvScreen also uses it to draw on a second display of the phone, without any network.
 ## Nothing is played here: the cars are moved to where the phone says, like in a replay.
 
 const BAR_HEIGHT: float = 110.0
@@ -27,6 +28,9 @@ const CAR_SCENE: PackedScene = preload("res://scenes/car.tscn")
 @onready var title_label: Label = %TitleLabel
 @onready var bar: HBoxContainer = %Bar
 
+## Set before adding it to the tree: this runs on the phone and TvScreen calls apply_state
+var is_second_display: bool = false
+
 var _udp := PacketPeerUDP.new()
 var _server := TCPServer.new()
 var _tcp: StreamPeerTCP
@@ -44,10 +48,11 @@ var _labels: Array[Label] = []
 
 
 func _ready() -> void:
-	TvLink.set_enabled(false) # this is the TV, don't search for another one
+	if not is_second_display:
+		TvLink.set_enabled(false) # this is the TV, don't search for another one
+		_listen()
 	markers.draw.connect(_draw_markers)
 	get_viewport().size_changed.connect(_fit_track)
-	_listen()
 	_show_waiting()
 
 
@@ -61,15 +66,16 @@ func _listen() -> void:
 func _show_waiting(message: String = "Open Vector on your phone and turn on TV MAP") -> void:
 	_clear_race()
 	message_label.text = message
-	address_label.visible = _tcp == null
+	address_label.visible = _tcp == null and not is_second_display
 	waiting.visible = true
 	race_ui.visible = false
 	world.visible = false
 
 
 func _process(delta: float) -> void:
-	_answer_searches()
-	_accept_phone()
+	if not is_second_display:
+		_answer_searches()
+		_accept_phone()
 	if _tcp:
 		_receive(delta)
 	_address_time -= delta
