@@ -15,6 +15,10 @@ var default_name: String = ""
 var mobile_max_fps: int = DEFAULT_MOBILE_FPS
 ## Whether to show the races on a TV, on a second display or in the Vector TV app
 var tv_map: bool = false
+## Race server typed by the player, empty for the default one
+var online_address: String = ""
+## Tells the race server who this is, so a player can come back to a race after losing the connection
+var online_token: String = ""
 var is_mobile: bool = OS.has_feature("mobile")
 
 const SAVE_PATH := "user://config.cfg"
@@ -59,6 +63,10 @@ func set_tv_map(is_enabled: bool) -> void:
 	TvScreen.update_enabled()
 	save_config()
 
+func set_online_address(address: String) -> void:
+	online_address = address.strip_edges()
+	save_config()
+
 func apply_max_fps() -> void:
 	if is_mobile: Engine.max_fps = mobile_max_fps
 
@@ -68,6 +76,8 @@ func save_config() -> void:
 	file.set_value("player", "default_name", default_name)
 	file.set_value("video", "mobile_max_fps", mobile_max_fps)
 	file.set_value("video", "tv_map", tv_map)
+	file.set_value("online", "address", online_address)
+	file.set_value("online", "token", online_token)
 	var error := file.save(SAVE_PATH)
 	if error: push_warning('could not save config: %s' % error_string(error))
 
@@ -76,6 +86,11 @@ func load_config() -> void:
 	file.load(SAVE_PATH) # a missing file just means there is nothing saved yet
 	mobile_max_fps = clean_fps(int(file.get_value("video", "mobile_max_fps", DEFAULT_MOBILE_FPS)))
 	tv_map = bool(file.get_value("video", "tv_map", false))
+	online_address = str(file.get_value("online", "address", ""))
+	online_token = str(file.get_value("online", "token", ""))
+	var is_new_token: bool = online_token.length() != 32
+	if is_new_token:
+		online_token = Crypto.new().generate_random_bytes(16).hex_encode()
 	var saved_name: String = str(file.get_value("player", "name", ""))
 	if saved_name == OLD_DEFAULT_NAME:
 		saved_name = ""
@@ -88,6 +103,6 @@ func load_config() -> void:
 			rivals.append(str(rival))
 		default_name = PilotNames.pick(1, rivals)[0]
 	player_name = clean_name(saved_name)
-	if is_new_default:
+	if is_new_default or is_new_token:
 		save_config()
 

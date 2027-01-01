@@ -3,6 +3,9 @@ extends Node
 
 
 signal update_ui
+signal turn_started(car: Car)
+signal move_started(car: Car, input: Vector2i)
+signal move_finished(move: Dictionary)
 signal simulating_finish_started
 signal checkpoint_missed_notice(car: Car)
 signal race_finished(winner: Car, standings: Array[Car], tournament_summary: Dictionary)
@@ -17,6 +20,10 @@ enum ReplayCamMode { OVERVIEW, FOLLOW_PLAYER, FREE }
 @export var grid: Grid
 @export var cars: Array[Car]
 var turn: int = 0
+## Only on the devices of online players, where the server plays the race and this shows it
+var online_race: OnlineRace
+## Set by the HUD while a menu is open. Online races are not paused by it
+var is_menu_open: bool = false
 var winner: Car = null
 var finish_order: Array[Car] = []
 var finish_rounds: Dictionary = {}
@@ -89,7 +96,10 @@ func start_game():
 	for car in cars:
 		car.distance_score = Game.calculate_car_score(car, track)
 		replay_initial_positions.append(car.grid_pos)
-	new_turn()
+	if online_race:
+		online_race.start()
+	else:
+		new_turn()
 
 
 func clicked():
@@ -157,7 +167,7 @@ func toggle_fullscreen():
 func _input(event):
 	if event.is_action_pressed("ui_toggle_fullscreen"):
 		toggle_fullscreen()
-	if get_tree().paused or not GameState.is_ready or is_simulating_finish or race_over:
+	if get_tree().paused or is_menu_open or not GameState.is_ready or is_simulating_finish or race_over:
 		return
 	if event is InputEventScreenTouch:
 		if event.pressed:
@@ -210,13 +220,17 @@ func _input(event):
 
 func local_input(v: Vector2):
 	var car: Car = get_car_this_turn()
-	if not car.control_type == Car.Controller.LOCAL:
+	if is_menu_open or not car.control_type == Car.Controller.LOCAL:
 		return
 	input_move(v)
 
 
 func input_move(v: Vector2i):
 	var car: Car = get_car_this_turn()
+	if online_race:
+		if turn_is_open():
+			online_race.make_move(v)
+		return
 	var car_idx: int = cars.find(car)
 	var move_round: int = get_current_round()
 	var move_turn: int = turn
@@ -224,12 +238,13 @@ func input_move(v: Vector2i):
 	var attempted_vec: Vector2i = car.svector + v
 	var r = car.input_move(v)
 	if r:
+		move_started.emit(car, v)
 		car.play_move_audio(turn)
 		if not is_simulating_finish:
 			cam.on_car_started_move()
 		await car.turn_end
 		car.distance_score = Game.calculate_car_score(car, track)
-		_record_replay_move(move_round, {
+		var move: Dictionary = {
 			"car_idx": car_idx,
 			"turn": move_turn,
 			"from_grid": from_grid,
@@ -241,7 +256,9 @@ func input_move(v: Vector2i):
 			"laps_after": car.laps,
 			"finished_after": car.is_finished,
 			"score_after": car.distance_score,
-		})
+		}
+		_record_replay_move(move_round, move)
+		move_finished.emit(move)
 		next_turn()
 
 
@@ -303,11 +320,18 @@ func new_turn():
 	calculate_car_positions()
 	request_update_ui()
 	car.turn_begin()
+	turn_started.emit(car)
 	if car.control_type == car.Controller.AI and car.ai:
 		var input = await car.ai.play_turn()
 		if not GameState.is_ready or race_over:
 			return
 		input_move(input)
+
+
+## Whether the car of this turn has yet to choose its move
+func turn_is_open() -> bool:
+	var car := get_car_this_turn()
+	return car.is_my_turn and not car.is_moving
 
 
 func get_car_this_turn() -> Car:
@@ -350,7 +374,7 @@ func _unfinished_count() -> int:
 func _all_local_finished() -> bool:
 	var has_local := false
 	for c in cars:
-		if c and c.control_type == Car.Controller.LOCAL:
+		if c and c.control_type != Car.Controller.AI:
 			has_local = true
 			if not c.is_finished:
 				return false
@@ -409,6 +433,53 @@ func on_car_finished(car: Car):
 			return
 		if _all_local_finished() and not is_simulating_finish:
 			_start_finish_simulation()
+
+
+## Called by the server when a player left and a bot got the car
+func check_players_finished() -> void:
+	if finish_order.size() > 0 and not race_over and not is_simulating_finish and _all_local_finished():
+		_start_finish_simulation()
+
+
+## An online player's turn or a rival's, the server waits for the move
+func begin_server_turn(new_turn_number: int) -> void:
+	turn = new_turn_number
+	var car := get_car_this_turn()
+	if not is_simulating_finish:
+		cam.change_car(car)
+	calculate_car_positions()
+	request_update_ui()
+	car.turn_begin()
+
+
+## The result of a move in an online race
+func apply_server_move(move: Dictionary) -> void:
+	turn = int(move["turn"])
+	_record_replay_move(get_current_round(), move)
+	_apply_recorded_move(move, false)
+	var car: Car = cars[int(move["car_idx"])]
+	if car.is_finished and not finish_order.has(car):
+		finish_order.append(car)
+		finish_rounds[String(car.name)] = get_current_round()
+		# others can drive through it, as on the server
+		car.set_replay_physics_enabled(false)
+	car.end_server_move()
+	calculate_car_positions()
+	request_update_ui()
+
+
+## Order has the index of every car, from first to last
+func finish_server_race(order: Array) -> void:
+	race_over = true
+	is_simulating_finish = false
+	GameState.is_ready = false
+	var standings: Array[Car] = []
+	for i: int in order:
+		standings.append(cars[i])
+		cars[i].race_pos = standings.size()
+	winner = standings[0]
+	request_update_ui()
+	race_finished.emit(winner, standings, {})
 
 
 func _start_finish_simulation() -> void:

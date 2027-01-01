@@ -144,3 +144,16 @@ Affinity 3.3+ (`Canva.Affinity`) is installed on this machine with its built-in 
 - The `Gamepad` autoload (`scripts/gamepad.gd`) knows which controller is in use and whether the player is using it. `RacePad` (`scenes/race_pad.gd`) drives with it: left stick or D-pad aims, A / X (PlayStation) moves, right stick pans, L1/R1 zoom, Y / Triangle centers the camera, Start / Options pauses, B / Circle goes back in menus.
 - Never react to a released `ui_*` direction from a stick. A stick at rest keeps sending small motion events, and Godot reports each one as that action, not pressed. That used to drive the car by itself.
 - Menus need a focused button. A scene gives its first one in `get_pad_focus()`, and calls `Gamepad.focus()` when a menu opens. HUD buttons used during a race have focus off, so they never take the controller's input.
+
+---
+
+## 10. Online Races
+
+- Players race each other on a server that decides everything. The server is this same game without a window: `vector-server.cmd` runs `res://scenes/server.tscn` on Vandré's PC. Players only send which move they want, and get back what happened.
+- **Address**: the server only listens on `127.0.0.1:45872`. `tailscale funnel --bg --https=8443 45872` gives it the public address `<pc>.<tailnet>.ts.net:8443`, so players need no Tailscale and never see the PC's real IP. It stays on after a restart, `tailscale funnel --https=8443 off` turns it off. Don't use port 443, it already serves something else privately on that PC and Funnel would make it public. Don't use `tailscale funnel reset` either, it removes that too. Funnel only carries TLS over TCP, which is why this uses WebSockets and not ENet. `--bind=*` after `--` lets other devices of the home network connect without it.
+- Players type the address in ONLINE once. `vector/online/server` in `project.godot` sets one for everybody, so they don't have to. The repository is public, so set it only while building an APK and don't commit it.
+- `Online` (`scripts/online.gd`) is the player's side of the connection, `OnlineServer` (`scripts/online_server.gd`) the lobby and the race. The server runs the normal `Map` and `RaceGame`. On a player's device `OnlineRace` (`scenes/online_race.gd`) plays the server's messages on the `RaceGame`, where `online_race` is set and nothing is decided. The player's own move is shown right away: `OnlineRace` predicts it, crashes included, and goes back if the server decides something else. There, what a `Car` hits only predicts a crash (`is_server_driven`).
+- Raise `Online.PROTOCOL` when the messages, the tracks or the levels change. Update the PC and the players' apps together.
+- One lobby and one race at a time, 4 racers and 8 players. The first player is the host. A turn takes up to 30 seconds, then the autopilot moves. A lost player gets 90 seconds to come back (same car, `Config.online_token`), then a bot has the car.
+- Anyone can reach the server, so never trust a message: `OnlineServer` checks type, size, amount and whose turn it is. Players send JSON, never Godot's binary format.
+- To test on one PC: start the server and run two copies of the game with address `127.0.0.1`. They need different user data folders, otherwise the server takes them for the same player.
