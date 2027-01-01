@@ -8,6 +8,8 @@ signal registered
 signal finished
 signal missed_checkpoint
 signal crashed
+## An online player's own car seems to have crashed, the server has the last word
+signal crash_predicted
 
 ## REMOTE is an online player on another device
 enum Controller {LOCAL, AI, REMOTE}
@@ -38,6 +40,8 @@ var is_crashed: = false
 var last_turn_crashed: bool = false
 var is_finished: = false
 var tween_move: Tween
+## The server plays this car's race, this device only shows it. What it hits only matters to predict crashes
+var is_server_driven: bool = false
 var laps: int = -1
 var next_checkpoint: int = 0
 # how far I've travelled, to calculate who is ahead
@@ -203,8 +207,11 @@ func move_to(new_pos: Vector2i):
 	tween_move.tween_property(self, "position", grid2pix(new_pos), anim_speed)
 	tween_move.tween_callback(on_move_end)
 
-## Only shows a move that the server is making, apply_server_result ends it
+## Only shows a move that the server is making or will make, end_server_move ends it
 func play_server_move(input: Vector2i) -> void:
+	if tween_move:
+		tween_move.kill()
+	update_pos_from_grid()
 	is_moving = true
 	started_move.emit()
 	var target := grid_pos + svector + input
@@ -442,6 +449,9 @@ func pix2grid(p: Vector2) -> Vector2i:
 
 # collision with terrain TileMap
 func _on_area_2d_body_entered(body):
+	if is_server_driven:
+		crash_predicted.emit()
+		return
 	print('entered body %s' % [body])
 #	return
 	crash()
@@ -450,6 +460,10 @@ func _on_area_2d_body_entered(body):
 # (FinishLine lap crossing is handled deterministically in _check_swept_gates via exact signed centerline crossing)
 func _on_area_2d_area_entered(area):
 	if area.get_parent() is FinishLine: return
+	if is_server_driven:
+		if area.has_meta("collision") or area.get_parent() is Car:
+			crash_predicted.emit()
+		return
 	elif area.get_parent() is Checkpoint: checkpoint_enter(area.get_parent())
 	elif area.has_meta("collision"): crash()
 	elif is_my_turn and is_moving and area.get_parent() is Car: crash()

@@ -229,8 +229,7 @@ func input_move(v: Vector2i):
 	var car: Car = get_car_this_turn()
 	if online_race:
 		if turn_is_open():
-			Online.send(["move", turn, v.x, v.y])
-			car.car_history.show_target_at(car.grid_pos + car.svector + v)
+			online_race.make_move(v)
 		return
 	var car_idx: int = cars.find(car)
 	var move_round: int = get_current_round()
@@ -462,6 +461,8 @@ func apply_server_move(move: Dictionary) -> void:
 	if car.is_finished and not finish_order.has(car):
 		finish_order.append(car)
 		finish_rounds[String(car.name)] = get_current_round()
+		# others can drive through it, as on the server
+		car.set_replay_physics_enabled(false)
 	car.end_server_move()
 	calculate_car_positions()
 	request_update_ui()
